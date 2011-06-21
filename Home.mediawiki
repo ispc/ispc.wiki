@@ -1,5 +1,4 @@
 Welcome to the ispc wiki!
 
-[[Building ispc: Windows]]
-[[Building ispc: Linux and Mac OS X]]
+Currently, this wiki has just two pages, though in time it will be populated with more information.  So far, there is one page on [[Building ispc: Windows|building ispc from source on Windows]], and one on [[Building ispc: Linux and Mac OS X|building ispc from source on Linux and Mac OS X]].
 
