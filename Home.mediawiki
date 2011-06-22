@@ -1,4 +1,12 @@
 Welcome to the ispc wiki!
 
-Currently, this wiki has just two pages, though in time it will be populated with more information.  So far, there is one page on [[Building ispc: Windows|building ispc from source on Windows]], and one on [[Building ispc: Linux and Mac OS X|building ispc from source on Linux and Mac OS X]].
+== Developer Information ==
 
+=== Building the compiler ===
+
+* [[Building ispc: Windows|Building ispc from source on Windows]]
+* [[Building ispc: Linux and Mac OS X|Building ispc from source on Linux and Mac OS X]]
+
+=== Testing ===
+
+* [[Regression tests|Running the ispc regression tests]]
