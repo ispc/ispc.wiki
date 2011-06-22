@@ -9,6 +9,7 @@ First, install the LLVM headers and libraries and the clang compiler on your sys
 
 You're now ready to build ispc:
 
+* Make sure your installed version of <tt>bison</tt> is 2.4 or later.  (Unfortunately, the version that ships with Mac OS X is 2.3).  Bison can be downloaded from http://www.gnu.org/software/bison/.
 * In the ispc source directory, run <tt>make</tt>
 * You should have an ispc binary in the top-level <tt>ispc</tt> directory when the build completes.
 
