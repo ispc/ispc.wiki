@@ -1,0 +1,5 @@
+ispc doesn't have stand-alone unit tests; this is unfortunate and should be remedied at some point.  There are, however, nearly 500 short test programs written in ispc that do a pretty good job of exercising the compiler's functionality.  These tests are found in the <tt>tests/</tt> directory of the ispc distribution.
+
+=== Running the tests ===
+
+To run the tests, run the <tt>run_tests.sh</tt> shell script in the top-level ispc source directory.  
