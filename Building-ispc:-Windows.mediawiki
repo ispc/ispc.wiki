@@ -1,5 +1,4 @@
 In order to build ispc source, you first must build LLVM from source.
-
 * Download the 2.9 release of LLVM from [[http://llvm.org/releases/download.html]] and untar it into a directory.
 * Download the 2.9 release of clang from [[http://llvm.org/releases/download.html]] and untar it into the <tt>llvm-2.9/tools/</tt> directory.  Rename the directory from <tt>clang-2.9</tt> to <tt>clang</tt>.
 * If needed, install "cmake" on your system, specifically using the Win32 installer available from [[http://www.cmake.org/cmake/resources/software.html/]].
@@ -12,16 +11,12 @@ In order to build ispc source, you first must build LLVM from source.
 * Open the 'install.vcxproj' file in the LLVM directory.  Select the 'Release' build and then build the solution (F7).  Wait.
 * Right click on "INSTALL" in the solution explorer, and choose "build". This copies the appropriate files into the install directory.
 
-
 After LLVM has been built, you can build ispc:
-
 * The following GNU tools must be installed (e.g. via cygwin) and in your PATH: m4, flex, and bison.
 * Set an environment variable, LLVM_INSTALL_DIR, that points to the directory in which you installed the LLVM headers, binaries, and libraries.
 * Launch a new instance of MSVC2010 and open the <tt>ispc.sln</tt> file.
 * Select the release x86 build, and build (F7)!
 
-
-Your ispc executable will be in the <tt>Release/</tt> directory of your
-ispc directory.
+Your ispc executable will be in the <tt>Release/</tt> directory of your ispc directory.
 
 It is currently '''strongly''' recommended that you use LLVM 2.9 for Windows builds of ispc.  LLVM 2.8 has a number of bugs that make it unsuitable for ispc under Windows.  The current LLVM development top-of-tree occasionally has Windows-related bugs (e.g. currently there seem to be issues with parameter passing with 32-bit x86 compilation targets.)  If you do build with LLVM ToT, remove the preprocessor definition of LLVM_2_9 in the MSVC property pages before building ispc.
