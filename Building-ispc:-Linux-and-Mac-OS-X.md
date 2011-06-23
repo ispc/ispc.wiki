@@ -12,6 +12,7 @@ You're now ready to build ispc:
 * Make sure your installed version of <tt>bison</tt> is 2.4 or later.  (Unfortunately, the version that ships with Mac OS X is 2.3).  Bison can be downloaded from http://www.gnu.org/software/bison/.
 * In the ispc source directory, run <tt>make</tt>
 * You should have an ispc binary in the top-level <tt>ispc</tt> directory when the build completes.
+* Copy this binary to a directory in your PATH and you're ready to go!
 
 A note regarding versions of LLVM: ispc should still build with LLVM 2.8, but this path isn't well maintained, is missing important functionality like emitting debugging symbols and directly generating binary object files, and has a number of bugs that lead to assertion failures in LLVM when running a number of the ispc tests.
 
