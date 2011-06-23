@@ -13,4 +13,8 @@ You're now ready to build ispc:
 * In the ispc source directory, run <tt>make</tt>
 * You should have an ispc binary in the top-level <tt>ispc</tt> directory when the build completes.
 
-A note regarding versions of LLVM: ispc should still build with LLVM 2.8, but this path isn't well maintained (and is missing important functionality like emitting debugging symbols and directly generating binary object files).  ispc usually builds with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT.  (For example, as if 21 June 2011, LLVM ToT has a regression that causes ispc to generate substantially worse code (~15% slower) and to take substantially longer to compile programs (10x slower).) 
+A note regarding versions of LLVM: ispc should still build with LLVM 2.8, but this path isn't well maintained, is missing important functionality like emitting debugging symbols and directly generating binary object files, and has a number of bugs that lead to assertion failures in LLVM when running a number of the ispc tests.
+
+ispc usually builds with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT.  (For example, as if 21 June 2011, LLVM ToT has a regression that causes ispc to generate substantially worse code (~15% slower) and to take substantially longer to compile programs (10x slower).) 
+
+Therefore, it is currently recommended that you build with LLVM 2.9.
