@@ -131,7 +131,7 @@ foreach light {
        }
    }
 }
-<pre>
+</pre>
 
 i.e. nested data parallelism.
 
@@ -154,4 +154,5 @@ for (uniform int i = 0; i < numRelevantLights; ++i) {
 }
 </pre>
 
-As an alternative, we could have a construct
+Is there a syntactic construct that would make it easy / clean to switch over to the 'foreach object, for this light' stuff, in the middle of the 'foreach lights' loop?
+
