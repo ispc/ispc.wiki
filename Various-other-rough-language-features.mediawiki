@@ -42,3 +42,26 @@ while (fp_mask != 0) {
 == C-style formatting for print statement ==
 
 The builtin print() statement has a formatting string where the nth '%' in the formatting string is replaced with the n'th value in the variable arguments list.  It would probably be nice to support the full range of C-style printf() formatting operations instead.
+
+== Function overloading resolution improvements ==
+
+It is probably worth revisiting the approach used for function overload resolution.  For example, we might want to add a check that tries to see if there is an overload with a minimal number of uniform-to-varying promotions.
+
+== Support pointers ==
+
+Supporting a more general pointer representation is probably inevitable.  It would be nice to be able to do dynamic storage allocation in ispc.  We could prohibit general C-style pointer arithmetic and remain with a Java-like pointer model.
+
+== Prefetching and fibering ==
+
+Is there any value to issuing prefetch instructions?  Probably not on modern CPUs with complex HW prefectchers.
+
+It would also be interesting to try some experiments with fibering in the compiler: when an expected long-memory-latency operation is encountered, issue prefectches for the value needed and then switch to a different set of program instances by just swapping context, not doing a HW context switch.  It seems unlikely that this would be a win given the costs of saving/restoring registers, but it would be interesting to try with some workloads with extremely incoherent memory accesses.
+
+== Streaming memory access ==
+
+Is there value to language syntax that indicates data that will be streamed over?  This could be used to drive adding "non-termporal" hints to loads/stores.  (Need to quantify how much of a win these are in practice.)
+
+== In-language support for reducers ==
+
+Cilk's reducers ([www.fftw.org/~athena/papers/hyper.pdf]) are very nice; should we have some kind of in-language support for this sort of construct.  It's a nice way to abstract away some of the high-performance idioms of "do work in parallel across cores, accumulating values locally and then merge those into a final result at the end".  In that ispc + tasks has a little two level hierarchy of parallelism, this idiom has advantages both for accumulating results locally across program instances on one core as well as accumulating them across all of the cores.
+
