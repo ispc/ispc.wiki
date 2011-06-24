@@ -1,0 +1,44 @@
+Here is a collection of additional 'in progress' ideas with some implementation approaches sketched...
+
+== Atomics ==
+
+We should have some sort of support for atomics in the language.  There are two levels that are interesting (and then the interop between them).  First is a way to map to the CPU hardware atomics for all the usual things those are good for (call these 'global atomics').  Note that we'll have to scalarize those in general, running one for each of the running program instances.
+
+There's also an interesting class of 'local' atomics, where we just need an atomic op across the program instances in a single hardware thread.  This is mostly a matter of appropriate syntax and then scalarizing them (but not doing any further synchronization).
+
+Finally, there's the interplay between the two of these.  Consider a globally shared offset into a shared buffer that multiple program instances running in tasks on multiple cores are writing to.  The running program instances on one core might want to do an atomic increment of that counter in order to get an offset to write a value into.  Rather than issuing one hardware atomic per running program instance, we can sometimes issue one hardware atomic per core--i.e. given ispc code like:
+
+<pre>
+global atomic unsigned int offset;  // made up syntax...
+...
+int myOffset = AtomicIncrementCounter(offset); // increment by 1, return old value
+</pre>
+
+We could generate code that basically does:
+
+<pre>
+// count how many lanes are currently running
+// issue hardware atomic increment by that count, get old value
+// give out old value, old value + 1, ... as return value to myOffset to the running program instances
+</pre>
+
+== Function pointers ==
+
+It would be nice to add support for function pointers to the language.  Other than hammering out syntax (which should probably be basically C's syntax for this), the main issue is code generation for function calls through them.  'uniform' function pointers are easy--everyone just calls through them.
+
+For 'varying' function pointers, we probably want a scheme along the lines of the one outlined for 'switch' in [https://github.com/ispc/ispc/issues/7]:
+
+<pre>
+fp_mask = current_mask;
+while (fp_mask != 0) {
+   int i = first_running_lane(fp_mask);
+   void *funcPtr = laneFuncPtrs[i];
+   tmp_mask = (laneFuncPtrs == funcPtr); // i.e. the lanes that also have this func ptr value
+   call funcPtr with mask set to tmp_mask
+   fp_mask &= ~tmp_mask;  // turn off the lanes that just called funcPtr
+}
+</pre>
+
+== C-style formatting for print statement ==
+
+The builtin print() statement has a formatting string where the nth '%' in the formatting string is replaced with the n'th value in the variable arguments list.  It would probably be nice to support the full range of C-style printf() formatting operations instead.
