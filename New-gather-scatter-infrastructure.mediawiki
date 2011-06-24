@@ -1,0 +1,46 @@
+There are a few improvements that could/should be made to ispc's code for handling gathers and scatters.
+
+=== Review generated assembly ===
+
+The generated code could use a careful review.  For example, currently we do all of the addressing calculations (including scales by 4 for 32-bit types, etc) in vector form.  It could be of benefit to not do all this then if we can instead fold part of this into the free scale/offset stuff that's available in x86 load/stores...
+
+=== Handle varying earlier ===
+
+When we scatter to/gather from a 'varying' type, we need to add an additional offset to the final location--i.e. for program instance number 2, once we have the address of the lvalue that lane wants to go to, if it's going to a 'varying' 32-bit type, we need to add an additional offset of 2 * 4 (instance 2 * sizeof(32-bit)) to get the appropriate element of the varying value for the program instance.  Currently this happens deep in GatherScatterFlattenOpt in opt.cpp; it would be better if the front-end incorporated this into its addressing calculations from the beginning.
+
+=== More efficient handling of structs ===
+
+The biggest opportunity is in how structs are handled: currently, if we're gathering from/scattering do a struct type, the compiler goes down to the leaves of the struct elements and gathers/scatters each one.  So for a scatter the generated code looks something like:
+
+<pre>
+// scatter to struct Foo { uniform float a, b, c };
+foreach SIMD lane
+    if lane is on
+        scatter to lvalue for Foo::a for this lane
+foreach SIMD lane
+    if lane is on
+        scatter to lvalue for Foo::b for this lane
+foreach SIMD lane
+    if lane is on
+        scatter to lvalue for Foo::c for this lane
+</pre>
+
+It would be much better to generate code like:
+
+<pre>
+foreach SIMD lane
+    if lane is on
+        scatter to lvalue for Foo for this lane
+</pre>
+
+A possible route to doing this would be to implement a more general scatter function in LLVM bitcode in the standard library that had a signature something like:
+
+<pre>
+scatter(uniform void *basePointer, varying int *offsets, uniform int structEltCount,
+        uniform int *structEltOffsets, uniform int *structEltSizes, varying void *rvalue)
+</pre>
+
+(Note the mishmash of ispc/C syntax in the above declaration).  The basic notion being that the ispc compiler emits a call to this helper scatter function with the base pointer of the array being scattered to, per-program-instance offsets into the element of the array to scatter to, information about the struct layout (number of elements, offsets of each element from the start of the struct, size of each element type), and then the varying rvalue to be scattered out.
+
+The LLVM bitcode implementation of this function would implement the outer loop over the SIMD lanes and then a loop over the struct elements as passed in.  Hopefully, once this was inlined and optimized, the loop over struct elements and the indexing into the structEltOffsets/structEltSizes arrays would be turned into straightline code with explicit constants.  (This might require some experimentation to present it in a format that LLVM was happy with.)
+
