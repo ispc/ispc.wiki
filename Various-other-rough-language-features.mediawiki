@@ -51,6 +51,20 @@ It is probably worth revisiting the approach used for function overload resoluti
 
 Supporting a more general pointer representation is probably inevitable.  It would be nice to be able to do dynamic storage allocation in ispc.  We could prohibit general C-style pointer arithmetic and remain with a Java-like pointer model.
 
+== Dynamic testing for uniform-ity / linearity ==
+
+For control flow, we currently have both compile-time and run-time mechanisms to determine when things are coherent across the program instances.  (uniform test expressions give compile-time indication and constructs like 'cif', which emit code to check for mask coherence give it at run-time).
+
+Is there value to run-time checks for this for more general values?  For example, the code generated to do scatter could have a runtime test to see if the lvalues are to sequential locations in memory and could then take a path that did an unaligned vector store instead in that case.  Gather code could do the analog and could also test to see if the lvalues are all the same and issue a scalar load if so.
+
+It's a little unclear if these will be wins, since doing those cross-lane equality tests isn't cheap, it's extra branches, more code generated, etc.  This probably merits some investigation at some point, though.
+
+== Compile-time detection of uniform-ity ==
+
+With a little dataflow analysis, we should be able to determine if a 'varying' variable could actually be represented as a 'uniform'.
+
+(This is discussed further on this page: [[Additional IR step between AST and LLVM IR]])
+
 == Prefetching and fibering ==
 
 Is there any value to issuing prefetch instructions?  Probably not on modern CPUs with complex HW prefectchers.
@@ -64,4 +78,8 @@ Is there value to language syntax that indicates data that will be streamed over
 == In-language support for reducers ==
 
 Cilk's reducers ([www.fftw.org/~athena/papers/hyper.pdf]) are very nice; should we have some kind of in-language support for this sort of construct.  It's a nice way to abstract away some of the high-performance idioms of "do work in parallel across cores, accumulating values locally and then merge those into a final result at the end".  In that ispc + tasks has a little two level hierarchy of parallelism, this idiom has advantages both for accumulating results locally across program instances on one core as well as accumulating them across all of the cores.
+
+== Instrumentation with CPU performance counters ==
+
+CPU performance counters can measure a lot of interesting things.  Can we make it easy to learn interesting things about programs through support for inserting calls to them at appropriate places in the generated code?  The main advantage of the compiler doing it being that it has higher-level insight into "this block of code is doing the gather we need for line 22 of file foo.ispc", etc.
 
