@@ -55,3 +55,7 @@ Assuming that <tt>Point</tt> is declared as in the example above, this declares 
 == Implementation ==
 
 == Passing Arrays of Structs to Functions ==
+
+Lemma: soa<1> is the same as a regular AOS
+
+== Automatically-generated Functions to Reformat to AoSoA ==
