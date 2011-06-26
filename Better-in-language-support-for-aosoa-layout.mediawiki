@@ -25,7 +25,7 @@ struct Point4 {
 };
 </pre>
 
-Then on a 4-wide target, we can do much better:
+Then on a 4-wide target, we can do much better since the data is laid out as <tt>xxxxyyyyzzzzxxxx...</tt>.
 
 <pre>
 void func(Point4 pts[], int npts) {
@@ -38,11 +38,19 @@ void func(Point4 pts[], int npts) {
         ...
 </pre>
 
-This should compile down to three vector loads (as long as programCount evenly divides i), but it's syntactically pretty ugly.  The following is an outline of a possible approach.
+This code should compile down to three vector loads (as long as programCount evenly divides i), but it's syntactically pretty ugly.  Furthermore, it bakes the 4-wideness of the AoSoA'd Point4 into the function implementation, which is undesirable.  (We'd like people to be able to write functions without having to know the AoSoA-ization factor of the data being passed to them.  The following is an outline of a possible approach to address both of these issues.
 
 == Syntax ==
 
-(The syntax described here has already been implemented in the compiler, though support for doing anything interesting with the syntax is not there.)
+First, we can add a qualifier that is only legal when declaring arrays of structure types:
+
+<pre>
+soa<4> Point foo[32];
+</pre>
+
+Assuming that <tt>Point</tt> is declared as in the example above, this declares an array that holds a total of 32 Points, actually laid out as an array of 8 Point4s (as declared above).  In other words, the <tt>soa</tt> qualifier causes each of the leaf elements of the given struct to be widened out by the factor in the brackets.  The SOA factor must be a power of two, and it must evenly divide the array length.  (Perhaps the latter requirement could be relaxed, but for now the compiler checks for both of these and issues errors if not true.)
+
+(The syntax described here has already been implemented in the compiler, though support for doing anything interesting with the syntax is not there.  There is support in the Type implementations in type.cpp for converting to n-times-widened types; see the GetSOAType() method implementations.)
 
 == Implementation ==
 
