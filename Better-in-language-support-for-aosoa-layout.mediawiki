@@ -1,0 +1,49 @@
+The language syntax should be more supportive of accessing data in SoA/AoSoA layout.  As an example, consider a structure with the following declaration in C/C++:
+
+<pre>
+struct Point {
+    float x, y, z;
+};
+</pre>
+
+If code is written to take arrays of these in ispc, then doing an access like:
+
+<pre>
+void func(Point pts[], int npts) {
+    for (uniform int i = 0; i < npts; i += programCount) {
+        Point p = pts[i + programIndex];
+        ...
+</pre>
+
+Will cause the compiler to issue three gathers to initialize 'p', one for each of the x, y, and z components, due to the fact that the array is laid out in memory as <tt>xyzxyzxyz...</tt>
+
+If instead the struct is defined as (again a C definition):
+
+<pre>
+struct Point4 {
+    float x[4], y[4], z[4];
+};
+</pre>
+
+Then on a 4-wide target, we can do much better:
+
+<pre>
+void func(Point4 pts[], int npts) {
+    for (uniform int i = 0; i < npts; i += programCount) {
+        Point p;
+        int index = i + programIndex;
+        p.x = pts[i >> 2].x[index & 3];
+        p.y = pts[i >> 2].y[index & 3];
+        p.z = pts[i >> 2].z[index & 3];
+        ...
+</pre>
+
+This should compile down to three vector loads (as long as programCount evenly divides i), but it's syntactically pretty ugly.  The following is an outline of a possible approach.
+
+== Syntax ==
+
+(The syntax described here has already been implemented in the compiler, though support for doing anything interesting with the syntax is not there.)
+
+== Implementation ==
+
+== Passing Arrays of Structs to Functions ==
