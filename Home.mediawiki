@@ -17,5 +17,4 @@ Here are some collected notes and possible ideas related to future changes and a
 * [[New gather/scatter infrastructure]]
 * [[Better in-language support for AoSoA layout]]
 * [[Additional IR step between AST and LLVM IR]]
-* [[JIT Support]]
 * [[Various other rough language features]]
