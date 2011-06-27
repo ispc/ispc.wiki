@@ -54,8 +54,18 @@ Assuming that <tt>Point</tt> is declared as in the example above, this declares 
 
 == Implementation ==
 
+The main issue is that for soa-qualified arrays, we need to transform array lookups like <tt>pts[i].x</tt> to <tt>pts[i>>log2(soa_width)].x[i & (soa_width-1)]</tt>.  (TBD also what needs to be done when grabbing an entire struct, e.g. <tt>Point foo = pts[i]</tt>.)  It seems like this might most easily be done as an early rewriting pass over the AST, though this isn't fully clear.
+
 == Passing Arrays of Structs to Functions ==
 
-Lemma: soa<1> is the same as a regular AOS
+It's important that we can write separately-compiled functions that take arrays of structs as parameters, without necessarily needing to know the actual SoA factor when compiling the function.  (We also don't want to have to compile an exponential number of permutations of functions for different possible SoA factors for parameters that are arrays of structures.)
+
+First, a helpful observation:
+
+Lemma: An array of structures qualified with <nowiki>soa<1></nowiki> is the same as a regular array of structures without any SoA-iazation of the elements.
+
+So as long as we can handle general (still powers of two) SoA factors, we can handle regular AoS data (if not full on SoA layouts).  We can augment the calling convention for array parameters with a hidden extra parameter that gives the SoA factor for the array (or its log base two).  The SoA factor will always be known at the call site of each function, so it's easy for the compiler to pass this along.  (Hello, "dope vector".)
+
+The generated code for the function can use this value in the indexing calculations.  In the case where the function definition is available at compile-time, then sometimes it may be inlined and 
 
 == Automatically-generated Functions to Reformat to AoSoA ==
