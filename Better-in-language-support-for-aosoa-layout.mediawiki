@@ -54,7 +54,7 @@ Assuming that <tt>Point</tt> is declared as in the example above, this declares 
 
 == Implementation ==
 
-The main issue is that for soa-qualified arrays, we need to transform array lookups like <tt>pts[i].x</tt> to <tt>pts[i>>log2(soa_width)].x[i & (soa_width-1)]</tt>.  (TBD also what needs to be done when grabbing an entire struct, e.g. <tt>Point foo = pts[i]</tt>.)  It seems like this might most easily be done as an early rewriting pass over the AST, though this isn't fully clear.
+The main issue is that for soa-qualified arrays, we need to transform array lookups like <nowiki>pts[i].x</nowiki> to <nowiki>pts[i>>log2(soa_width)].x[i & (soa_width-1)]</nowiki>.  (TBD also what needs to be done when grabbing an entire struct, e.g. <nowiki>Point foo = pts[i]</nowiki>.)  It seems like this might most easily be done as an early rewriting pass over the AST, though this isn't fully clear.
 
 == Passing Arrays of Structs to Functions ==
 
@@ -64,8 +64,12 @@ First, a helpful observation:
 
 Lemma: An array of structures qualified with <nowiki>soa<1></nowiki> is the same as a regular array of structures without any SoA-iazation of the elements.
 
-So as long as we can handle general (still powers of two) SoA factors, we can handle regular AoS data (if not full on SoA layouts).  We can augment the calling convention for array parameters with a hidden extra parameter that gives the SoA factor for the array (or its log base two).  The SoA factor will always be known at the call site of each function, so it's easy for the compiler to pass this along.  (Hello, "dope vector".)
+Therefore, as long as we can handle general (still powers of two) SoA factors, we can handle regular AoS data (if not full on SoA layouts).  We can augment the calling convention for array parameters with a hidden extra parameter that gives the SoA factor for the array (or its log base two).  The SoA factor will always be known at the call site of each function, so it's easy for the compiler to pass this along.  (Hello, "dope vector".)
 
-The generated code for the function can use this value in the indexing calculations.  In the case where the function definition is available at compile-time, then sometimes it may be inlined and 
+The generated code for the function can then use this passed value in rewriting the corresponding indexing calculations.  In the case where the function definition is available at compile time, then sometimes it may be inlined and then all of the indexing stuff should compile out to be as optimal as possible.  (Otherwise, there may be some additional overhead; this should be measured.)
+
+If the indexing math overhead for the case of not knowing the SoA factor at compile time turns out to be unacceptable, we could also generate specialized versions of the function for e.g. 4, 8, and 16x SoA factors; if all of the arrays of structure parameters at a call side have SoA factors that match one of the specialized functions, we could call that and otherwise call the general one.  This obviously needs measurement and further investigation.
 
 == Automatically-generated Functions to Reformat to AoSoA ==
+
+Because the ispc compiler understands struct layouts, it would be easy for it to generate utility functions that take an AoS layout of data with a given struct declaration and then rewrite them to be AoSoA with a given SoA factor (and vice versa).  It could either generate the AoSoA result in the original memory of the AoS stuff (if it took some care in how it did the rewrite), or it could do it into newly allocated memory.  This would be a nice way to let people lay out the data the easy way (AoS) in the application but then transform it to a format that was friendly to ispc computation, but without a driver model or runtime memory management being imposed.
