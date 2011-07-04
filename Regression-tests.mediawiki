@@ -26,6 +26,8 @@ If some tests fail, the test system will print output like:
 
 And will also return a non-zero exit code.
 
+<b>Note: currently some of the tests fail under Windows; see [https://github.com/ispc/ispc/issues/55].</b>
+
 == Test System Design ==
 
 Each test is in a self-contained ispc source file; it must define three functions:
