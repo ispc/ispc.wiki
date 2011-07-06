@@ -134,3 +134,6 @@ for (uniform int i = 0; i < numRelevantLights; ++i) {
 
 Is there a syntactic construct that would make it easy / clean to switch over to the 'foreach object, for this light' stuff, in the middle of the 'foreach lights' loop?
 
+== Parameterized Functions ==
+
+For writing library code, it would be nice to write functions parameterized by type.  (There is already a lot of C preprocessor ugliness in stdlib.ispc to work around this issue.)  It would also be nice to be able to do this with something simpler/more straightforward than the full complexity of e.g. C++ templates.
