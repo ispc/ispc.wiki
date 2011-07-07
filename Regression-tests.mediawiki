@@ -26,6 +26,25 @@ If some tests fail, the test system will print output like:
 
 And will also return a non-zero exit code.
 
+== Known Failures ==
+
+With the SSE4x2 target, a number of the tests fail with LLVM 2.9, printing errors like:
+
+    Test tests/gs-double-improve-progindex-plus-unif.ispc FAILED ispc_test
+    
+    SplitVectorResult #0: 0x10103c710: v8f32 = fp_round 0x10103c610, 0x101028610 [ORD=28] [ID=0]
+    
+    Do not know how to split the result of this operator!
+    UNREACHABLE executed at LegalizeVectorTypes.cpp:408!
+    Stack dump:
+    0.	Running pass 'X86 DAG->DAG Instruction Selection' on function '@f_fu'
+
+Furthermore, also with the SSE4x2 target, with both LLVM2.9 and LLVM dev TOT, some of the short-vec* tests fail with an LLVM assertion:
+
+    Assertion failed: (ShuffleVectorInst::isValidOperands(V1, V2, Mask) && "Invalid shuffle vector constant expr operands!"), function getShuffleVector, file Constants.cpp, line 1752.
+
+Both of these seem to be bugs in LLVM.
+
 == Test System Design ==
 
 Each test is in a self-contained ispc source file; it must define three functions:
