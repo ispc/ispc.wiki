@@ -1,0 +1,40 @@
+This page tracks LLVM bugs that impact ispc; the intent is to help people who are building ispc from source choose which version of LLVM to use and to understand the trade-offs in this choice.
+
+== LLVM 2.8 ==
+
+Vector code generation in LLVM 2.8 has a number of bugs that ispc frequently encounters; this version of LLVM should not be used with ispc unless completely unavoidable.
+
+== LLVM 2.9 ==
+
+* Rounding of 8-wide vector types hits an assertion in LLVM ([http://llvm.org/bugs/show_bug.cgi?id=9535]).  This means that programs that round floating-point values using floor(), ceil(), or round() can't be compiled with the "SSE4x2" target.
+* Calls to memset crash the LLVM JIT ([http://llvm.org/bugs/show_bug.cgi?id=9553]).  This causes ispc_test to crash if the optimization passes are smart enough to convert loops that do array initialization into memset() calls.  (Thus, a number of the tests obsfucate their array initialization to inhibit these optimizations.)
+
+== LLVM Development Mainline ==
+
+* Compilation times are substantially longer (up to 10x) and the code generated is substantially worse (up to 40% slower for aobench, for example) due to two important optimization passes inadvertently being blocked for inlined functions ([http://llvm.org/bugs/show_bug.cgi?id=10121]).  The following patch to LLVM works around this issue:
+<pre>
+diff --git a/lib/Transforms/Utils/InlineFunction.cpp b/lib/Transforms/Utils/InlineFunction.cpp
+index 714b12c..97d64b5 100644
+--- a/lib/Transforms/Utils/InlineFunction.cpp
++++ b/lib/Transforms/Utils/InlineFunction.cpp
+@@ -931,7 +931,7 @@ bool llvm::InlineFunction(CallSite CS, InlineFunctionInfo &IFI) {
+                                                    AI, I);
+     }
+   }
+-
++#if 0
+   // Leave lifetime markers for the static alloca's, scoping them to the
+   // function we just inlined.
+   if (!IFI.StaticAllocas.empty()) {
+@@ -951,6 +951,7 @@ bool llvm::InlineFunction(CallSite CS, InlineFunctionInfo &IFI) {
+       }
+     }
+   }
++#endif
+ 
+   // If the inlined code contained dynamic alloca instructions, wrap the inlined
+   // code with llvm.stacksave/llvm.stackrestore intrinsics.
+</pre>
+* Rounding of 8-wide vector types hits an assertion in LLVM ([http://llvm.org/bugs/show_bug.cgi?id=9535]).  This means that programs that round floating-point values using floor(), ceil(), or round() can't be compiled with the "SSE4x2" target.
+* Calls to memset crash the LLVM JIT ([http://llvm.org/bugs/show_bug.cgi?id=9553]).  This causes ispc_test to crash if the optimization passes are smart enough to convert loops that do array initialization into memset() calls.  (Thus, a number of the tests obsfucate their array initialization to inhibit these optimizations.)
+
