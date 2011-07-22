@@ -2,11 +2,13 @@ This page tracks LLVM bugs that impact ispc; the intent is to help people who ar
 
 == LLVM 2.8 ==
 
+
 Vector code generation in LLVM 2.8 has a number of bugs that ispc frequently encounters; this version of LLVM should not be used with ispc unless completely unavoidable.
 
 == LLVM 2.9 ==
 
 * Calls to memset crash the LLVM JIT ([http://llvm.org/bugs/show_bug.cgi?id=9553]).  This causes ispc_test to crash if the optimization passes are smart enough to convert loops that do array initialization into memset() calls.  (Thus, a number of the tests obsfucate their array initialization to inhibit these optimizations.)
+* Some type conversions cause a crash when emitting assembly or object code ([http://llvm.org/bugs/show_bug.cgi?id=9597], [http://llvm.org/bugs/show_bug.cgi?id=9235]). (This is fixed in the development branch.)
 
 == LLVM Development Mainline ==
 
