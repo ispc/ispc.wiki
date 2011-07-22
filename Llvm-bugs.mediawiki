@@ -6,7 +6,6 @@ Vector code generation in LLVM 2.8 has a number of bugs that ispc frequently enc
 
 == LLVM 2.9 ==
 
-* Rounding of 8-wide vector types hits an assertion in LLVM ([http://llvm.org/bugs/show_bug.cgi?id=9535]).  This means that programs that round floating-point values using floor(), ceil(), or round() can't be compiled with the "SSE4x2" target.
 * Calls to memset crash the LLVM JIT ([http://llvm.org/bugs/show_bug.cgi?id=9553]).  This causes ispc_test to crash if the optimization passes are smart enough to convert loops that do array initialization into memset() calls.  (Thus, a number of the tests obsfucate their array initialization to inhibit these optimizations.)
 
 == LLVM Development Mainline ==
@@ -35,6 +34,5 @@ index 714b12c..97d64b5 100644
    // If the inlined code contained dynamic alloca instructions, wrap the inlined
    // code with llvm.stacksave/llvm.stackrestore intrinsics.
 </pre>
-* Rounding of 8-wide vector types hits an assertion in LLVM ([http://llvm.org/bugs/show_bug.cgi?id=9535]).  This means that programs that round floating-point values using floor(), ceil(), or round() can't be compiled with the "SSE4x2" target.
 * Calls to memset crash the LLVM JIT ([http://llvm.org/bugs/show_bug.cgi?id=9553]).  This causes ispc_test to crash if the optimization passes are smart enough to convert loops that do array initialization into memset() calls.  (Thus, a number of the tests obsfucate their array initialization to inhibit these optimizations.)
 
