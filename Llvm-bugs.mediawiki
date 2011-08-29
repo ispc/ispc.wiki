@@ -12,29 +12,7 @@ Vector code generation in LLVM 2.8 has a number of bugs that ispc frequently enc
 
 == LLVM Development Mainline ==
 
-* Compilation times are substantially longer (up to 10x) and the code generated is substantially worse (up to 40% slower for aobench, for example) due to two important optimization passes inadvertently being blocked for inlined functions ([http://llvm.org/bugs/show_bug.cgi?id=10121]).  The following patch to LLVM works around this issue:
-<pre>
-diff --git a/lib/Transforms/Utils/InlineFunction.cpp b/lib/Transforms/Utils/InlineFunction.cpp
-index 714b12c..97d64b5 100644
---- a/lib/Transforms/Utils/InlineFunction.cpp
-+++ b/lib/Transforms/Utils/InlineFunction.cpp
-@@ -931,7 +931,7 @@ bool llvm::InlineFunction(CallSite CS, InlineFunctionInfo &IFI) {
-                                                    AI, I);
-     }
-   }
--
-+#if 0
-   // Leave lifetime markers for the static alloca's, scoping them to the
-   // function we just inlined.
-   if (!IFI.StaticAllocas.empty()) {
-@@ -951,6 +951,7 @@ bool llvm::InlineFunction(CallSite CS, InlineFunctionInfo &IFI) {
-       }
-     }
-   }
-+#endif
- 
-   // If the inlined code contained dynamic alloca instructions, wrap the inlined
-   // code with llvm.stacksave/llvm.stackrestore intrinsics.
-</pre>
+As of 29 August 2011, the LLVM development mainline works quite well with ispc; you should use the LLVM development tree if at all possible.
+
 * Calls to memset crash the LLVM JIT ([http://llvm.org/bugs/show_bug.cgi?id=9553]).  This causes ispc_test to crash if the optimization passes are smart enough to convert loops that do array initialization into memset() calls.  (Thus, a number of the tests obsfucate their array initialization to inhibit these optimizations.)
 
