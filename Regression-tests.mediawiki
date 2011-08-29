@@ -1,37 +1,22 @@
-ispc doesn't have stand-alone unit tests; this is unfortunate and should be remedied at some point.  There are, however, nearly 500 short test programs written in ispc that do a pretty good job of exercising the compiler's functionality.  These tests are found in the <tt>tests/</tt> directory of the ispc distribution.
+ispc doesn't have stand-alone unit tests; this is unfortunate and should be remedied at some point.  There are, however, over 600 short test programs written in ispc that do a pretty good job of exercising the compiler's functionality.  These tests are found in the <tt>tests/</tt> directory of the ispc distribution.
 
 == Running the Tests ==
 
-To run the tests, run the <tt>run_tests.sh</tt> shell script in the top-level ispc source directory.  The tests run for a few minutes.  (It would probably be worthwhile to write a little job system to run the tests in parallel across the system's multiple cores.)
+To run the tests, run the <tt>run_tests.py</tt> python script in the top-level ispc source directory.  The tests run for a minute or two.  (Tests run in parallel across the CPU cores of the system, so the more cores, the faster they go.)
 
 If successful, the test script will print output like:
 
-    % ./run_tests.sh
-    Running correctness tests
-    Running failing tests
-    No surprises.
+    % ./run_tests.py
+    Found 4 CPUs. Running 630 tests.
+    Done 630 / 630 [failing_tests/scatter-vector.ispc]                              
     %
 
-If some tests fail, the test system will print output like:
-
-    Running correctness tests
-    Test "tests/test-1.bc" RETURNED 0: 3 / 0x1.8p+1 EXPECTED 2 / 0x1p+1
-    Test "tests/test-1.bc" RETURNED 1: 5 / 0x1.4p+2 EXPECTED 4 / 0x1p+2
-    Test "tests/test-1.bc" RETURNED 2: 7 / 0x1.cp+2 EXPECTED 6 / 0x1.8p+2
-    Test "tests/test-1.bc" RETURNED 3: 9 / 0x1.2p+3 EXPECTED 8 / 0x1p+3
-    0/1 tests passed
-    Test tests/test-1.ispc FAILED ispc_test
-    
-    Running failing tests
-
-And will also return a non-zero exit code.
+If some tests fail, the test system will generate additional output indicating which test failed and how it failed.  The exit code is equal to the number of tests that failed.  Thus, if all pass, it generates a regular exit code of 0.
 
 == Known Failures ==
 
 With the SSE4x2 target, a number of the tests fail with LLVM 2.9, printing errors like:
 
-    Test tests/gs-double-improve-progindex-plus-unif.ispc FAILED ispc_test
-    
     SplitVectorResult #0: 0x10103c710: v8f32 = fp_round 0x10103c610, 0x101028610 [ORD=28] [ID=0]
     
     Do not know how to split the result of this operator!
@@ -43,7 +28,7 @@ Furthermore, also with the SSE4x2 target, with both LLVM2.9 and LLVM dev TOT, so
 
     Assertion failed: (ShuffleVectorInst::isValidOperands(V1, V2, Mask) && "Invalid shuffle vector constant expr operands!"), function getShuffleVector, file Constants.cpp, line 1752.
 
-Both of these seem to be bugs in LLVM.
+Both of these seem to be bugs in LLVM; these bugs aren't present in the current LLVM development tree, so it's advisable to run with that if at all possible.
 
 == Test System Design ==
 
