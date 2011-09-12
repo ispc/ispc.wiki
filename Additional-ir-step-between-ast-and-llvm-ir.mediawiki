@@ -24,7 +24,7 @@ float foo(...) {
 }
 </pre>
 
-Another application is that we could hoist computations that are common to the if and else blocks of a predicated if statement outside of the if statement--these are notably wasteful in the predicated case.
+Another application is that we could hoist computations that are common to the if and else blocks of a predicated if statement outside of the if statement--these are notably wasteful in the predicated case.  A specific case of this is masked loads where the same vector is loaded on both sides of if/else, such that we could just do a single unmasked load outside of the if tests.
 
 A more important application of a better IR in the middle would be that it would let us do dataflow analysis for things like determining if a varying variable could actually be represented as a 'uniform'.  We could issue a notice about this case, or do an optimization that made this transformation.  Even better, we could determine if a variable could be uniform for part of the execution of a function and only promote it to varying once it really had to be varying--this could enable better code generation for the part of the function where it was in fact just uniform.
 
