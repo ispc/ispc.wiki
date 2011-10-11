@@ -15,5 +15,5 @@ Vector code generation in LLVM 2.8 has a number of bugs that ispc frequently enc
 As of 19 October 2011, the LLVM development mainline works quite well with ispc; you should use the LLVM development tree if at all possible.
 
 * Some AVX vector shuffles generate incorrect code ([http://llvm.org/bugs/show_bug.cgi?id=10986]); this causes the "atomics-8" and "atomics-13" tests to fail under AVX.
-* Some AVX vector shuffles cause LLVM to hit an assert ([http://llvm.org/bugs/show_bug.cgi?id=11102]); this causes the test "aossoa-1" to fail.
+
 
