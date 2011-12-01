@@ -1,33 +1,8 @@
 Here is a collection of additional 'in progress' ideas with some implementation approaches sketched...
 
-== Function pointers ==
-
-It would be nice to add support for function pointers to the language.  Other than hammering out syntax (which should probably be basically C's syntax for this), the main issue is code generation for function calls through them.  'uniform' function pointers are easy--everyone just calls through them.
-
-For 'varying' function pointers, we probably want a scheme along the lines of the one outlined for 'switch' in [https://github.com/ispc/ispc/issues/7]:
-
-<pre>
-fp_mask = current_mask;
-while (fp_mask != 0) {
-   int i = first_running_lane(fp_mask);
-   void *funcPtr = laneFuncPtrs[i];
-   tmp_mask = (laneFuncPtrs == funcPtr); // i.e. the lanes that also have this func ptr value
-   call funcPtr with mask set to tmp_mask
-   fp_mask &= ~tmp_mask;  // turn off the lanes that just called funcPtr
-}
-</pre>
-
 == C-style formatting for print statement ==
 
 The builtin print() statement has a formatting string where the nth '%' in the formatting string is replaced with the n'th value in the variable arguments list.  It would probably be nice to support the full range of C-style printf() formatting operations instead.
-
-== Function overloading resolution improvements ==
-
-It is probably worth revisiting the approach used for function overload resolution.  For example, we might want to add a check that tries to see if there is an overload with a minimal number of uniform-to-varying promotions.
-
-== Support pointers ==
-
-Supporting a more general pointer representation is probably inevitable.  It would be nice to be able to do dynamic storage allocation in ispc.  We could prohibit general C-style pointer arithmetic and remain with a Java-like pointer model.
 
 == Dynamic testing for uniform-ity / linearity ==
 
@@ -60,40 +35,6 @@ Cilk's reducers ([www.fftw.org/~athena/papers/hyper.pdf]) are very nice; should 
 == Instrumentation with CPU performance counters ==
 
 CPU performance counters can measure a lot of interesting things.  Can we make it easy to learn interesting things about programs through support for inserting calls to them at appropriate places in the generated code?  The main advantage of the compiler doing it being that it has higher-level insight into "this block of code is doing the gather we need for line 22 of file foo.ispc", etc.
-
-== Simple 'foreach' kind of construct ==
-
-For a lot of cases where the programmer just wants to do some data-parallel computation over arrays of input data, there's a pretty common idiom of a loop over the elements and then indexing into the arrays based on programIndex, e.g.:
-
-<pre>
-const uniform int numElements = ...;
-uniform float array[numElements] = ...
-for (uniform int i = 0; i < numElements; i += programCount) {
-    float value = array[i + programIndex];
-    // do computation
-}
-</pre>
-
-We could provide syntax to do the equivalent along the lines of:
-
-<pre>
-foreach (array[numElements]) {
-    // in the loop, the symbol 'array' is now a varying float, wherein ispc has
-    // generated code to do the above loop and indexing.  Maybe also have a builtin
-    // variable "int foreachIndex" that gives the index for the element being processed
-    // by the running program instance.
-}
-</pre>
-
-This would have semantics of a loop over fully independent elements.  One implementation possibility would be for it to automatically generate task launches to break up the work across cores as well.
-
-Note also that the compiler could nicely handle the case of the programCount not evenly dividing the number of elements, which is always a bother to deal with.
-
-Note that 'break' statements probably should be prohibited in these loops, since they have semantics that imply an ordered processing of the elements.  'continue' should be fine.
-
-It's important to figure out what nested versions of these loops mean.
-
-This is also obviously closely connected semantically to the <tt>cilk_for</tt> construct; lessons and or semantics from that should be carefully understood.
 
 == Syntactic support for nested parallelism ==
 
