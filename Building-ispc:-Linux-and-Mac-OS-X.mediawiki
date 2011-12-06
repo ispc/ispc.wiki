@@ -11,8 +11,8 @@ You're now ready to build ispc:
 
 * Make sure your installed version of <tt>bison</tt> is 2.4 or later.  (Unfortunately, the version that ships with Mac OS X is 2.3).  Bison can be downloaded from http://www.gnu.org/software/bison/.
 * In the ispc source directory, run <tt>make</tt>
-* You should have an ispc binary in the top-level <tt>ispc</tt> directory when the build completes.
-* Copy this binary to a directory in your PATH and you're ready to go!
+* You should have an ispc binary in the top-level <tt>ispc</tt> directory when the build completes.  If there is an error about the file <tt>clang/Basic/DiagnosticCommonKinds.inc</tt> not being found during compilation, copy it from your LLVM source tree--e.g.: <tt>cp ~/llvm-3.0.src/tools/clang/include/clang/Basic/DiagnosticCommonKinds.inc ~/llvm-3.0/include/clang/Basic</tt>.
+* Copy the <tt>ispc</tt> binary to a directory in your PATH and you're ready to go!
 
 A note regarding versions of LLVM: ispc builds and runs correctly with LLVM 2.9, but support for this release of LLVM will be discontinued in the coming months.  LLVM 3.0 generates better code and supports the AVX instruction set, so is recommended if possible.
 
