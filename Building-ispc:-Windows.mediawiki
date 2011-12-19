@@ -14,6 +14,7 @@ In order to build ispc source, you first must build LLVM from source.
 After LLVM has been built, you can build ispc:
 * The following GNU tools must be installed (e.g. via cygwin) and in your PATH: m4, flex, and bison.
 * Set an environment variable, LLVM_INSTALL_DIR, that points to the directory in which you installed the LLVM headers, binaries, and libraries.
+* Set an environment variable, LLVM_VERSION, with a value like LLVM_2_9, LLVM_3_0, or LLVM_3_1svn, depending on which version of LLVM you're using.
 * Launch a new instance of MSVC2010 and open the <tt>ispc.sln</tt> file.
 * Select the release x86 build, and build (F7)!
 
