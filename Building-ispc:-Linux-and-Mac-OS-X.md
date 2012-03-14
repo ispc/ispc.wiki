@@ -10,7 +10,8 @@ First, install the LLVM headers and libraries and the clang compiler on your sys
 You're now ready to build ispc:
 
 * Make sure your installed version of <tt>bison</tt> is 2.4 or later.  (Unfortunately, the version that ships with Mac OS X is 2.3).  Bison can be downloaded from http://www.gnu.org/software/bison/.
-* If you are building on RHEL 6.x or CentOS 6.x, and are seeing "/usr/bin/ld: cannot find -lpthread" during link of ispc, you will need to install the glibc-static package. 
+* If you are building on RHEL 6.x or CentOS 6.x, and are seeing "/usr/bin/ld: cannot find -lpthread" during link of ispc, you will need to install the glibc-static package.
+* If you are building on RHEL 6.x or CentOS 6.x, and are seeing "/usr/bin/ld: cannot find -lstdc++" during link of ispc, you will need to install the libstdc++-static package. 
 * In the ispc source directory, run <tt>make</tt>
 * You should have an ispc binary in the top-level <tt>ispc</tt> directory when the build completes.  If there is an error about the file <tt>clang/Basic/DiagnosticCommonKinds.inc</tt> not being found during compilation, copy it from your LLVM source tree--e.g.: <tt>cp ~/llvm-3.0.src/tools/clang/include/clang/Basic/DiagnosticCommonKinds.inc ~/llvm-3.0/include/clang/Basic</tt>.
 * Copy the <tt>ispc</tt> binary to a directory in your PATH and you're ready to go!
