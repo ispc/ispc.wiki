@@ -10,6 +10,7 @@ First, install the LLVM headers and libraries and the clang compiler on your sys
 You're now ready to build ispc:
 
 * Make sure your installed version of <tt>bison</tt> is 2.4 or later.  (Unfortunately, the version that ships with Mac OS X is 2.3).  Bison can be downloaded from http://www.gnu.org/software/bison/.
+* Make sure that your installed version of <tt>flex</tt> is 2.5 or later.  (Run <tt>flex --version</tt> to check.)  Flex can be downloaded from http://flex.sourceforge.net/.
 * If you are building on RHEL 6.x or CentOS 6.x, and are seeing "/usr/bin/ld: cannot find -lpthread" during link of ispc, you will need to install the glibc-static package.
 * If you are building on RHEL 6.x or CentOS 6.x, and are seeing "/usr/bin/ld: cannot find -lstdc++" during link of ispc, you will need to install the libstdc++-static package. 
 * In the ispc source directory, run <tt>make</tt>
