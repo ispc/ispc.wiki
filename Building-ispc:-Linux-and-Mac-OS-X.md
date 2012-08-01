@@ -13,6 +13,7 @@ You're now ready to build ispc:
 * Make sure that your installed version of <tt>flex</tt> is 2.5 or later.  (Run <tt>flex --version</tt> to check.)  Flex can be downloaded from http://flex.sourceforge.net/.
 * If you are building on RHEL 6.x or CentOS 6.x, and are seeing "/usr/bin/ld: cannot find -lpthread" during link of ispc, you will need to install the glibc-static package.
 * If you are building on RHEL 6.x or CentOS 6.x, and are seeing "/usr/bin/ld: cannot find -lstdc++" during link of ispc, you will need to install the libstdc++-static package. 
+* The static repository may need to be explicitly enabled.  For example on RHEL 6.x, edit /etc/yum.repos.d/redhat.repo and set enabled = 1 in the [rhel-6-workstation-optional-rpms] section.
 * In the ispc source directory, run <tt>make</tt>
 * You should have an ispc binary in the top-level <tt>ispc</tt> directory when the build completes.
 * Copy the <tt>ispc</tt> binary to a directory in your PATH and you're ready to go!
