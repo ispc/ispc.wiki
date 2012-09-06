@@ -1,8 +1,10 @@
-In order to build ispc source, you first must build LLVM from source.
+In order to build ispc from source, you first must build LLVM from source.  We recommend that you either use the LLVM 3.1 release or download a snapshot of the LLVM 3.2 development tree.  It is possible to build ispc with LLVM 3.0, though the code generated isn't as good as when using more recent LLVM releases.
+
+To build LLVM, do the following.  (These directions assume LLVM 3.1; building other versions of LLVM is essentially the same process.)
 * Download the 3.1 release of LLVM from [[http://llvm.org/releases/download.html]] and untar it into a directory.
-* Download the 3.1 release of clang from [[http://llvm.org/releases/download.html]] and untar it into the <tt>llvm-3.0.src/tools/</tt> directory.  Rename the directory from <tt>clang-3.1.src</tt> to <tt>clang</tt>.
+* Download the 3.1 release of clang from [[http://llvm.org/releases/download.html]] and untar it into the <tt>llvm-3.1.src/tools/</tt> directory.  Rename the directory from <tt>clang-3.1.src</tt> to <tt>clang</tt>.
 * If needed, install "cmake" on your system, specifically using the Win32 installer available from [[http://www.cmake.org/cmake/resources/software.html/]].
-* Create MSVC solution files for LLVM using "cmake". (See also the LLVM documentation about building with MSVC [[http://llvm.org/docs/GettingStartedVS.html]] for more information.  First, launch the cmake GUI and '''exit any running instances of Visual Studio'''.
+* Create MSVC solution files for LLVM using "cmake". (See also the LLVM documentation about building with MSVC [[http://llvm.org/docs/GettingStartedVS.html]] for more information.)  First, launch the cmake GUI and '''exit any running instances of Visual Studio'''.
 * Click the "browse source..." button in cmake and point it to the directory LLVM extracted itself to from the tar file.  Then click the "browse build..." button and select same directory.
 * Click "configure" (for the first time), and then select the appropriate version of Visual Studio (e.g. "Visual Studio 10").  Note that the Win64 build doesn't work, so don't choose that.
 * Click "Finish".
@@ -11,13 +13,13 @@ In order to build ispc source, you first must build LLVM from source.
 * Open the 'install.vcxproj' file in the LLVM directory.  Select the 'Release' build and then build the solution (F7).  Wait.
 * Right click on "INSTALL" in the solution explorer, and choose "build". This copies the appropriate files into the install directory.
 
-After LLVM has been built, you can build ispc:
+After LLVM has been installed, you can build ispc:
+
 * The following GNU tools must be installed (e.g. via cygwin) and in your PATH: m4, flex, and bison.  Flex must be version 2.5 or later, and bison must be version 2.4 or later.
 * Set an environment variable, LLVM_INSTALL_DIR, that points to the directory in which you installed the LLVM headers, binaries, and libraries.
-* Set an environment variable, LLVM_VERSION, with a value like LLVM_3_0, or LLVM_3_1, or LLVM_3_2 depending on which version of LLVM you're using.
+* Set an environment variable, LLVM_VERSION, with the value LLVM_3_0, or LLVM_3_1, or LLVM_3_2 depending on which version of LLVM you're using.
 * Launch a new instance of MSVC2010 and open the <tt>ispc.sln</tt> file.
+* (If you are compiling with LLVM 3.0, remove "clangEdit.lib" from the list of libraries that ispc is linked with.)
 * Select the release x86 build, and build (F7)!
 
 Your ispc executable will be in the <tt>Release/</tt> directory of your ispc directory.  Copy it to a directory in your PATH and you're ready to go.
-
-It is currently strongly recommended that you use LLVM 3.1 for Windows builds of ispc.  If you do build with the LLVM development branch top-of-tree, replace the preprocessor definition of LLVM_3_1 in the MSVC property pages with a definition of LLVM_3_2 before building ispc.
