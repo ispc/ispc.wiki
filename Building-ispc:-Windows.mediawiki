@@ -5,7 +5,7 @@ Prerequisites:
 * CMake - [[http://www.cmake.org/cmake/resources/software.html/]];
 * Python 2.7 (make sure that installation path doesn't conatin white spaces and it addedto your PATH), download page: [[http://www.python.org/download/]];
 * GnuWin32 (for LLVM build) - [[http://gnuwin32.sourceforge.net/]];
-* Cygwin or any other pack of Unix utilities with m4, flex (2.5 or later), and bison (2.4 or later) unforunatelly GnuWin32 does help here.
+* Cygwin or any other pack of Unix utilities with m4, flex (2.5 or later), and bison (2.4 or later). Note: GnuWin32 is not supported, as flex is too old (even though it declares that it's 2.5.4).
 * Optionally SVN and GIT clients to check out LLVM and ISPC sources accordingly.
 
 To build LLVM, do the following.  (These directions assume LLVM 3.2; building other versions of LLVM is essentially the same process.)
