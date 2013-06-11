@@ -21,4 +21,4 @@ You're now ready to build ispc:
 
 A note regarding versions of LLVM: ispc builds and runs correctly with LLVM 3.1, but support for this release of LLVM will be discontinued in the coming months.  LLVM 3.2/3.3 generate better code, so is recommended if possible.
 
-ispc usually builds with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT.  It is currently recommended that you build with LLVM 3.3 unless you have a specific reason for using the development branch.
+ispc usually builds with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT.  It is currently recommended that you build with LLVM 3.2/3.3 unless you have a specific reason for using the development branch.
