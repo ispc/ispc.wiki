@@ -12,6 +12,7 @@ ispc uses the LLVM libraries--here is a page that tracks [[LLVM bugs|bugs in LLV
 == Testing the Compiler ==
 
 The compiler tests should always be run before any check in.
+*[[Test system|Test system]]
 * [[Regression tests|Running the ispc regression tests]]
 
 == Design Notes / Plans ==
