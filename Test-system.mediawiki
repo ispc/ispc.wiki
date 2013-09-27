@@ -1,0 +1,86 @@
+=ISPC test and configuration management system=
+
+==Test system files overview:==
+===The system consists of three main scripts:===
+*	'''alloy.py''' - the main part of test system (doesn’t work on Windows currently). This script executes other scripts and gathers their results.
+*	'''run-tests.py''' - stability part of test system. The script reports names of failing tests for a given target.
+*	'''perf.py''' - performance part of test system. The script runs performance tests and reports out results for a given compiler. 
+Also system has some additional files:
+*	'''fail_db.txt''' - file with list of known fails.
+*	'''test-static.cpp''' - C++ file, which executes ISPC functions in stability testing.
+*	'''perf.ini''' - configuration file for performance testing.
+*	'''common.py''' - file with common functions of test system.
+*	'''check_env.py''' - script which reports which tools, SDE and compilers are in your PATHs and other relevant environment variables
+Tests are in three directories:
+*	'''examples''' - performance tests. Each test in its folder
+*	'''tests''' - stability tests. Executes through test-static.cpp 
+*	'''tests-errors''' - negative stability tests (which should report an error).
+
+
+==Main usage==
+===If you want to build LLVM===
+	If you want to build LLVM you should use -b option of alloy.py script. Note that you must set $LLVM_HOME and $ISPC_HOME environment variables.
+Alloy will automatically patch known LLVM problems using patches from $ISPC_HOME/llvm_patches/* if the patch has the name of current building LLVM version in his name.
+
+You can point a version (--version=; default trunk; possible values: 3.1, 3.2, 3.3, trunk) and a revision (--revision=; default “”, possible values: r******) of LLVM that you’d like to build.
+
+	Alloy will use three folders: LLVM_HOME/llvm-version, LLVM_HOME/build-version and LLVM_HOME/bin-version. If you want to name the folder yourself you can use --folder= switch, this will result in LLVM_HOME/bin-your_folder_name, etc. If you already have folder LLVM_HOME/bin-name alloy will report fatal error, but you can use --force to rebuild LLVM in existing directory.
+
+	Some additional options allow you to build debug version of LLVM (--debug); to untar LLVM from tar file instead of checking it out from the internet using svn (--tarbal="llvm_tarball clang_tarball". Here llvm_tarball clang_tarball is full names of tar files separated by space), this will use the same three folders and can be combined with all other options; to do sefbuild add --selfbuild switch, this will use two additional folders bin-name_temp and build-name_temp. They will contain usual LLVM and your folders will contain selfbuild from it.
+
+	Logs will be in alloy_results[date] directory.
+
+====Main usage of alloy.py to build LLVM:====
+*        	'''alloy.py -b''' 	will download and build LLVM from trunk
+*           '''alloy.py -b --version=3.3 --force''' will download and build LLVM 3.3. Rewrite LLVM folders
+*        	'''alloy.py -b --tarball='llvm.tgz clang.tgz' --folder=from_tar''' will untar files llvm.tgz clang.tgz, build LLVM from them in folder bin-from_tar
+*           '''alloy.py -b --revision=r172870 --selfbuild''' will download LLVM from trunk, revision r172870. Build it. Do selfbuild
+
+===If you want to validate performance.===
+	If you want to validate how your changes influence ISPC performance you should use perf.py or alloy -r --only=performance. Note that you must set LLVM_HOME and ISPC_HOME for alloy.py
+
+	If you want to measure performance of your changes use perf.py. Perf.py will build and run all tests listed in perf.ini from “examples” directory and report performance numbers. If you want to compare performance of two ISPC compilers you should use perf.py --ref=reference_compiler. This will generate comparison report between two compiler versions.
+
+	If you want to compare two branches of ISPC (For example branch with your changes and master) you should use alloy -r --only=performance. This will build newest (3.3) LLVM if needed (Note that LLVM will be built silently. If you want selfbuild or source from tar you should use alloy -b first), build your ISPC compiler, switched to “master” branch, build reference compiler and then execute perf.py. Logs will be in alloy_results[date] directory. Option --compare-with=name_of_chekout_or_branch will change reference branch.
+
+	If you get suspicious results of runs you can increase the number of runs using -nX ( the switch is available in both alloy.py and perf.py).
+
+====Main usage of perf.py to measure performance:====
+*	'''perf.py''' 			will run each test from perf.ini three times and prints results
+*	'''perf.py -n10''' 		will run each test ten times. Use if results have big difference.
+*	'''perf.py -o to_excel.txt''' will write output file in machine-readable format.
+*           '''perf.py --ref=ispc_ref'''	will compare current ISPC with other ISPC called ispc_ref.
+*           To skip tests – comment them in perf.ini
+	
+====Main usage of alloy.py to compare performance:====
+*	'''alloy.py -r --only=performance'''		will build test and ref compilers and run perf.py
+*	'''alloy.py -r --only=performance -n10'''	will run each test ten times
+*	'''alloy.py -r --only=performance --notify=mail@mail.com''' will send results to your e-mail
+*	'''alloy.py -r --only=performance --compare-with=”old_version”''' will compare to ISPC from “old_version” branch
+
+===If you want to validate stability===
+If you want to check stability of ISPC compiler after your changes you should use run_tests.py or alloy.py -r --only=stability. Note that you must set LLVM_HOME and ISPC_HOME for alloy.py
+
+Run_tests.py will execute all tests from “tests” and “tests_errors” directories for a given target, arch and opt_level. Then it will report which failed tests (runfail or compfail). Also run_tests.py will check fail_db.txt file with known fails and will report if the fails are new or known.
+
+If you want to have more general view you should use alloy.py -r --only=stability. This will run run_tests.py for all/selected supported targets, archs, opt_levels and LLVM versions (Note that generic targets will run only with x86-64 arch, this is by design). Then you will have full report about fails, new_fails, passes and new_passes. If you don’t have appropriate LLVM version alloy will silently download and build it. You can select combinations for your test runs by using option --only=”” and select targets by using --only-targets=””. Note that alloy will automatically detect targets of your system and SDE (if you set SDE_HOME environment variable).
+
+If you want to change fail_db.txt file by adding or deleting fails of current run you should use option --update-errors=F (update fails) or --update-errors=FP (update fails and passes) both in alloy.py and run_tests.py.
+
+====Main usage of run_tests.py to understand stability====
+*	'''run_tests.py''' 		will run all tests and report about fails, passes, new fails, new passes
+*	'''run_tests.py --target= avx1-i32x16 --arch=x86 --no-opt''' will run all tests with selected target, arch and opt level
+*	'''run_tests.py --target=avx2-i32x16 --wrap-exe=”sde -hsw -- ”''' will run target through sde
+*           '''run_tests.py --verify'''	will verify file fail_db.txt
+*	To add skip rules – add STRING to .ispc file of test: STRING: “//  rule: [skip, run] on” + [arch=archname, OS=osname]*
+
+====Main usage of alloy.py to validate stability====
+*           '''alloy.py -r --only=stability'''	will run tests with (all targets); -O2; (x86, x86-64); (LLVM 3.3, trunk). Each with each.
+*           '''alloy.py -r --only=”stability 3.1 3.3 x86 -O0” --only-targets=”sse4 avx2-i32x8”''' will run selected tasks each with each
+*	'''alloy.py -r --only=stability --notify=mail@mail.com''' will send results to your e-mail
+*	'''alloy.py -r --only=stability --update-errors=F''' will add new fails to fail_db.txt
+
+==Conclusion==
+	You can run alloy -r and alloy will do both stability and performance runs. So, if you want to validate your changes, typically you should run alloy -r. It will build all required LLVM and ISPC and test it. Note that you should have appropriate values of your environment variables for it. You can check your variables with check_env.py. You can have no ISPC and SDE in your PATH (but then you should use  ISPC_HOME and SDE_HOME instead), but you must have one of C/C++ compilers in your PATH.
+
+Note that alloy.py currently doesn’t work on Windows, we are working on it.
