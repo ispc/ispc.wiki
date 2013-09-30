@@ -84,3 +84,9 @@ If you want to change fail_db.txt file by adding or deleting fails of current ru
 	You can run alloy -r and alloy will do both stability and performance runs. So, if you want to validate your changes, typically you should run alloy -r. It will build all required LLVM and ISPC and test it. Note that you should have appropriate values of your environment variables for it. You can check your variables with check_env.py. You can have no ISPC and SDE in your PATH (but then you should use  ISPC_HOME and SDE_HOME instead), but you must have one of C/C++ compilers in your PATH.
 
 Note that alloy.py currently doesn’t work on Windows, we are working on it.
+
+=Tips for running tests on Windows=
+When running on Windows, failing tests may cause a dialog window suggesting to find a solution on the web or debug a problem. This may be annoying. To turn it off, you need to do two things:
+* Turn debugging off by adding registry DWORD key "DontShowUI" equal to 1 in "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting". More info is here:
+ http://itgeorge.net/disabling-has-stopped-working-dialogs/
+* Turn problem reporting off. Start->Search for "Choose how to report problems"->Choose "Neve check for solutions (not recommended)".
