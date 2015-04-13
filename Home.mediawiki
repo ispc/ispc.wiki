@@ -17,7 +17,7 @@ The compiler tests should always be run before any check in.
 
 == AVX-512 support ==
 
-The compiler supports generating c code with avx-512 intrinsics
+The compiler supports AVX-512 target (currently tuned for KNL subset of AVX-512). This support is currently implemented through generating C++ code with AVX-512 intrinsics.
 * [[Building-for-KNL|Building for KNL]]
 
 == Design Notes / Plans ==
