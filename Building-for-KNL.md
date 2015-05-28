@@ -1,6 +1,6 @@
 There are two ways to compile for knl target: **native** and **generic**
 
-1. In generic mode ISPC will first generate *.cpp* file written with knl-specific intrinsics and after that *icpc* will compile this file. Consequently, you will have to run through three steps:
+1. In generic mode ISPC will first generate a *.cpp* file written with knl-specific intrinsics and then you will have to compile this file with *icpc*. Consequently, you will have to run through three steps:
   + Compile your *.ispc* code into *.cpp* code:
   ```
   ispc mytest.ispc -o ./mytest.ispc.cpp --arch=x86-64 --target=generic-16 --emit-c++ --c++-include-
@@ -18,10 +18,10 @@ There are two ways to compile for knl target: **native** and **generic**
   sde -knl -- mytest.ispc.run
   ```
 
-2. In *native* mode ISPC will utilize LLVM support for knl (needs LLVM 3.7 and older) to create an object file (just as with most other targets)
+2. In *native* mode ISPC will utilize LLVM support for knl (needs LLVM 3.7 and older) to create an object file (just as with most other targets). The target name is **avx512knl-i32x16**.
   + Create an object file from your *.ispc* code:
   ```
-  ispc mytest.ispc -o mytest.o --arch=x86-64 --target=**avx512knl-i32x16** -h mytest.ispc.h
+  ispc mytest.ispc -o mytest.o --arch=x86-64 --target=avx512knl-i32x16 -h mytest.ispc.h
   ```
   + Link your object file to your *main.cpp*:
   ```
