@@ -18,7 +18,7 @@ There are two ways to compile for knl target: **native** and **generic**
   sde -knl -- mytest.ispc.run
   ```
 
-2. In *native* mode ISPC will utilize LLVM support for knl (needs LLVM 3.7 and older) to create an object file (just as with most other targets). The target name is **avx512knl-i32x16**.
+2. In *native* mode ISPC will utilize LLVM support for knl (needs LLVM 3.7 and newer) to create an object file (just as with most other targets). The target name is **avx512knl-i32x16**.
   + Create an object file from your *.ispc* code:
   ```
   ispc mytest.ispc -o mytest.o --arch=x86-64 --target=avx512knl-i32x16 -h mytest.ispc.h
