@@ -1,5 +1,7 @@
 Building ispc from source on Linux and Mac OS X is relatively straightforward.
 
+You may use [docker files](https://github.com/ispc/ispc/tree/master/docker) as a reference how to build LLVM and ISPC on Ubuntu and Fedora.
+
 First, install the LLVM headers and libraries and the clang compiler on your system. Recommended way to build LLVM is to use <tt>alloy.py</tt> script from <tt>ispc</tt> repo. It works on all supported platforms. An alternative, is to build it manually.
 
 Building LLVM using alloy.py script:
@@ -11,7 +13,7 @@ Building LLVM manually:
 * Download the 5.0 release of LLVM from [[http://llvm.org/releases/download.html]] and untar it into a directory.
 * Download the 5.0 release of clang from [[http://llvm.org/releases/download.html]] and untar it into the <tt>llvm-5.0.0.src/tools/</tt> directory.  Rename the directory from <tt>cfe-5.0.0.src</tt> to <tt>clang</tt>.
 * Create <tt>build-5.0</tt> and <tt>bin-5.0</tt> directories next to <tt>llvm-5.0.0.src</tt>.
-* Run <tt>cmake</tt> from <tt>build-5.0</tt> directory with the following options: <tt>cmake -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-5.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-DLLVM_ENABLE_DUMP -DCMAKE_CXX_FLAGS=-DLLVM_ENABLE_DUMP -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=X86 ../llvm-5.0.0.src</tt>. On macOS you will need to add <tt>-DDEFAULT_SYSROOT=`xcrun --show-sdk-path`</tt> to make your clang aware of C library headers on the system. Of course you'll need Xcode to be installed.
+* Run <tt>cmake</tt> from <tt>build-5.0</tt> directory with the following options: <tt>cmake -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-5.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-DLLVM_ENABLE_DUMP -DCMAKE_CXX_FLAGS=-DLLVM_ENABLE_DUMP -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=X86 ../llvm-5.0.0.src</tt>.
 * Run <tt>make</tt>, and then <tt>make install</tt>. You may want to speed up your build with -jN switch, where N is number of parallel jobs to run.
 * Once LLVM is installed, make sure that the <tt>bin</tt> directory it installs its binaries into is in your PATH.  (In particular, the tools <tt>llvm-config</tt> and <tt>clang</tt> must be available to build ispc.
 
