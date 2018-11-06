@@ -14,12 +14,12 @@ Additionally on Windows you need:
 * m4 macro processor. You can install it using Cygwin package manager.
 * GnuWin32 (for LLVM build) - [[http://gnuwin32.sourceforge.net/]];
 
-### Building LLVM
-First, install the LLVM headers and libraries and the clang compiler on your system. Recommended way to build LLVM is to use <tt>alloy.py</tt> script from <tt>ispc</tt> repo. It works on all supported platforms. An alternative, is to build it manually.
+### 1. Building LLVM 
+First, install the LLVM headers and libraries and the clang compiler on your system. **For successful ISPC build LLVM must be built with proper flags**. Recommended way to build LLVM is to use <tt>alloy.py</tt> script from <tt>ispc</tt> repo. It passes all required flags depending on LLVM version and applies required patches. An alternative, is to build it manually.
 
 _Note: all examples below are using LLVM 5.0 version but you can use any supported LLVM version._
 
-#### Building LLVM using alloy.py script:
+#### [Recommended] Building LLVM using alloy.py script:
 
 * You need to set LLVM_HOME environment variable to the directory where your llvm build will reside. It's also recommended to set ISPC_HOME environment variable to the path of ispc repository (i.e. where alloy.py is), but it's optional.
 * Make sure that <tt>svn</tt> is available on your system and has access to the Internet, i.e. all proxy settings are in place. If you prefer <tt>git</tt>, you'll need to add <tt>--git</tt> switch to your alloy.py run.
@@ -41,7 +41,7 @@ On Windows:
 
 Once LLVM is installed, make sure that the <tt>bin</tt> directory it installs its binaries into is in your PATH.  (In particular, the tools <tt>llvm-config</tt> and <tt>clang</tt> must be available to build ispc.
 
-### Building ispc
+### 2. Building ispc
 You're now ready to build ispc:
 
 * Create a build directory <tt>mkdir build</tt>
