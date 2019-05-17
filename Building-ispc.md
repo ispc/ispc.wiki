@@ -17,25 +17,25 @@ Additionally on Windows you need:
 ### 1. Building LLVM 
 First, install the LLVM headers and libraries and the clang compiler on your system. **For successful ISPC build LLVM must be built with proper flags**. Recommended way to build LLVM is to use <tt>alloy.py</tt> script from <tt>ispc</tt> repo. It passes all required flags depending on LLVM version and applies required patches. An alternative, is to build it manually.
 
-_Note: all examples below are using LLVM 5.0 version but you can use any supported LLVM version._
+_Note: all examples below are using LLVM 8.0 version but you can use any supported LLVM version._
 
 #### [Recommended] Building LLVM using alloy.py script:
 
 * You need to set LLVM_HOME environment variable to the directory where your llvm build will reside. It's also recommended to set ISPC_HOME environment variable to the path of ispc repository (i.e. where alloy.py is), but it's optional.
 * Make sure that <tt>svn</tt> is available on your system and has access to the Internet, i.e. all proxy settings are in place. If you prefer <tt>git</tt>, you'll need to add <tt>--git</tt> switch to your alloy.py run.
-* Run the script: <tt>alloy.py -b --version=5.0</tt>. It will take about an hour on an average quad-core laptop. It is hardly recommended to use <tt>--selfbuild</tt> switch on Linux/Mac OS, it will ensure that both <tt>ispc</tt> and <tt>llvm libraries</tt> are built with the same compiler. This switch is not supported on Windows at the moment.
+* Run the script: <tt>alloy.py -b --version=8.0</tt>. It will take about an hour on an average quad-core laptop. It is hardly recommended to use <tt>--selfbuild</tt> switch on Linux/Mac OS, it will ensure that both <tt>ispc</tt> and <tt>llvm libraries</tt> are built with the same compiler. This switch is not supported on Windows at the moment.
 
 #### Building LLVM manually:
-* Download the 5.0 release of LLVM from [[http://llvm.org/releases/download.html]] and untar it into a directory.
-* Download the 5.0 release of clang from [[http://llvm.org/releases/download.html]] and untar it into the <tt>llvm-5.0.0.src/tools/</tt> directory.  Rename the directory from <tt>cfe-5.0.0.src</tt> to <tt>clang</tt>.
-* Create <tt>build-5.0</tt> and <tt>bin-5.0</tt> directories next to <tt>llvm-5.0.0.src</tt>.
+* Download the 8.0 release of LLVM from [[http://llvm.org/releases/download.html]] and untar it into a directory.
+* Download the 8.0 release of clang from [[http://llvm.org/releases/download.html]] and untar it into the <tt>llvm-8.0.0.src/tools/</tt> directory.  Rename the directory from <tt>cfe-8.0.0.src</tt> to <tt>clang</tt>.
+* Create <tt>build-8.0</tt> and <tt>bin-8.0</tt> directories next to <tt>llvm-8.0.0.src</tt>.
 
 On Linux/Mac OS:
-* Run <tt>cmake</tt> from <tt>build-5.0</tt> directory with the following options: <tt>cmake -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-5.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-DLLVM_ENABLE_DUMP -DCMAKE_CXX_FLAGS=-DLLVM_ENABLE_DUMP -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=X86 ../llvm-5.0.0.src</tt>.
+* Run <tt>cmake</tt> from <tt>build-8.0</tt> directory with the following options: <tt>cmake -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-8.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-DLLVM_ENABLE_DUMP -DCMAKE_CXX_FLAGS=-DLLVM_ENABLE_DUMP -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=X86 ../llvm-8.0.0.src</tt>.
 * Run <tt>make</tt>, and then <tt>make install</tt>. You may want to speed up your build with -jN switch, where N is number of parallel jobs to run.
 
 On Windows:
-* Run <tt>cmake</tt> from <tt>build-5.0</tt> directory with the following options: <tt>cmake -G "Visual Studio 14" -DLLVM_LIT_TOOLS_DIR=/absolute/path/to/GnuWin32/bin -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-5.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-DLLVM_ENABLE_DUMP -DCMAKE_CXX_FLAGS=-DLLVM_ENABLE_DUMP -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=X86 ../llvm-5.0.0.src</tt>.
+* Run <tt>cmake</tt> from <tt>build-8.0</tt> directory with the following options: <tt>cmake -G "Visual Studio 14" -DLLVM_LIT_TOOLS_DIR=/absolute/path/to/GnuWin32/bin -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-8.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-DLLVM_ENABLE_DUMP -DCMAKE_CXX_FLAGS=-DLLVM_ENABLE_DUMP -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=X86 ../llvm-8.0.0.src</tt>.
 * Open the 'LLVM.sln' file in the LLVM directory.  Select the 'Release' build and then build the solution (F7).  Wait.
 * Right click on "INSTALL" in the solution explorer, and choose "build". This copies the appropriate files into the install directory.
 
@@ -63,9 +63,9 @@ You should have an ispc binary in the top-level <tt>ispc</tt> directory when the
 
 Alternatively you can use Makefile/Visual Studio solution in ispc source root folder. However this approach is deprecated and will be removed in the future.
 
-A note regarding versions of LLVM: ispc builds and runs correctly with LLVM 3.6 and later, but support for this release of LLVM will be discontinued.  LLVM 5.0 generate better code, so is recommended if possible.
+A note regarding versions of LLVM: ispc builds and runs correctly with LLVM 3.6 and later, but support for this release of LLVM will be discontinued.  LLVM 8.0 generate better code, so is recommended if possible.
 
-ispc usually builds with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT.  It is currently recommended that you build with LLVM 5.0 unless you have a specific reason for using the development branch.
+ispc usually builds with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT.  It is currently recommended that you build with LLVM 8.0 unless you have a specific reason for using the development branch.
 
 #### ISPC-specific variables
 * **ARM_ENABLED** - build ISPC with ARM support
