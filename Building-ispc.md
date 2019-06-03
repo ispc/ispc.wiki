@@ -31,11 +31,11 @@ _Note: all examples below are using LLVM 8.0 version but you can use any support
 * Create <tt>build-8.0</tt> and <tt>bin-8.0</tt> directories next to <tt>llvm-8.0.0.src</tt>.
 
 On Linux/Mac OS:
-* Run <tt>cmake</tt> from <tt>build-8.0</tt> directory with the following options: <tt>cmake -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-8.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-DLLVM_ENABLE_DUMP -DCMAKE_CXX_FLAGS=-DLLVM_ENABLE_DUMP -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=X86 ../llvm-8.0.0.src</tt>.
+* Run <tt>cmake</tt> from <tt>build-8.0</tt> directory with the following options: <tt>cmake -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-8.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-DLLVM_ENABLE_DUMP -DCMAKE_CXX_FLAGS=-DLLVM_ENABLE_DUMP -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=X86 -DLLVM_INSTALL_UTILS=ON  ../llvm-8.0.0.src</tt>.
 * Run <tt>make</tt>, and then <tt>make install</tt>. You may want to speed up your build with -jN switch, where N is number of parallel jobs to run.
 
 On Windows:
-* Run <tt>cmake</tt> from <tt>build-8.0</tt> directory with the following options: <tt>cmake -G "Visual Studio 15" -DLLVM_LIT_TOOLS_DIR=/absolute/path/to/GnuWin32/bin -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-8.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-DLLVM_ENABLE_DUMP -DCMAKE_CXX_FLAGS=-DLLVM_ENABLE_DUMP -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=X86 ../llvm-8.0.0.src</tt>.
+* Run <tt>cmake</tt> from <tt>build-8.0</tt> directory with the following options: <tt>cmake -G "Visual Studio 15" -DLLVM_LIT_TOOLS_DIR=/absolute/path/to/GnuWin32/bin -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-8.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-DLLVM_ENABLE_DUMP -DCMAKE_CXX_FLAGS=-DLLVM_ENABLE_DUMP -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON -DLLVM_TARGETS_TO_BUILD=X86 ../llvm-8.0.0.src</tt>.
 * Open the 'LLVM.sln' file in the LLVM directory.  Select the 'Release' build.
 * Right click on "ALL_BUILD" in the solution explorer, and choose "build". 
 * Right click on "INSTALL" in the solution explorer, and choose "build". This copies the appropriate files into the install directory.
