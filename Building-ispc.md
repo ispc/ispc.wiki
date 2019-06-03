@@ -10,7 +10,7 @@ You may use [docker files](https://github.com/ispc/ispc/tree/master/docker) as a
 * SVN and GIT clients to check out LLVM and ISPC sources accordingly.
 
 Additionally on Windows you need:
-* Visual Studio or Visual Studio Build Tools
+* Visual Studio 2017 or Visual Studio 2017 Build Tools
 * m4 macro processor. You can install it using Cygwin package manager.
 * GnuWin32 (for LLVM build) - [[http://gnuwin32.sourceforge.net/]];
 
@@ -35,8 +35,9 @@ On Linux/Mac OS:
 * Run <tt>make</tt>, and then <tt>make install</tt>. You may want to speed up your build with -jN switch, where N is number of parallel jobs to run.
 
 On Windows:
-* Run <tt>cmake</tt> from <tt>build-8.0</tt> directory with the following options: <tt>cmake -G "Visual Studio 14" -DLLVM_LIT_TOOLS_DIR=/absolute/path/to/GnuWin32/bin -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-8.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-DLLVM_ENABLE_DUMP -DCMAKE_CXX_FLAGS=-DLLVM_ENABLE_DUMP -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=X86 ../llvm-8.0.0.src</tt>.
-* Open the 'LLVM.sln' file in the LLVM directory.  Select the 'Release' build and then build the solution (F7).  Wait.
+* Run <tt>cmake</tt> from <tt>build-8.0</tt> directory with the following options: <tt>cmake -G "Visual Studio 15" -DLLVM_LIT_TOOLS_DIR=/absolute/path/to/GnuWin32/bin -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-8.0 -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-DLLVM_ENABLE_DUMP -DCMAKE_CXX_FLAGS=-DLLVM_ENABLE_DUMP -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=X86 ../llvm-8.0.0.src</tt>.
+* Open the 'LLVM.sln' file in the LLVM directory.  Select the 'Release' build.
+* Right click on "ALL_BUILD" in the solution explorer, and choose "build". 
 * Right click on "INSTALL" in the solution explorer, and choose "build". This copies the appropriate files into the install directory.
 
 Once LLVM is installed, make sure that the <tt>bin</tt> directory it installs its binaries into is in your PATH.  (In particular, the tools <tt>llvm-config</tt> and <tt>clang</tt> must be available to build ispc.
@@ -55,13 +56,11 @@ On Linux/Mac OS:
 * Run <tt>make</tt>, and then <tt>make install</tt>. You may want to speed up your build with -jN switch, where N is number of parallel jobs to run.
 
 On Windows:
-* Run cmake from build directory with the following options: <tt>cmake -G "Visual Studio 14" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/bin path/to/ispc/source/root </tt>
+* Run cmake from build directory with the following options: <tt>cmake -G "Visual Studio 15" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/bin path/to/ispc/source/root </tt>
 * Open ispc.sln from build directory. Select the 'Release' build and then build the solution
 * Right click on "INSTALL" in the solution explorer, and choose "build". This copies the appropriate files into the install directory.
 
 You should have an ispc binary in the top-level <tt>ispc</tt> directory when the build completes. Add /absolute/path/to/ispc/bin to your PATH and you're ready to go!
-
-Alternatively you can use Makefile/Visual Studio solution in ispc source root folder. However this approach is deprecated and will be removed in the future.
 
 A note regarding versions of LLVM: ispc builds and runs correctly with LLVM 3.6 and later, but support for this release of LLVM will be discontinued.  LLVM 8.0 generate better code, so is recommended if possible.
 
