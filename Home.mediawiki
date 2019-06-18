@@ -2,10 +2,8 @@ Welcome to the ispc wiki!  This wiki collects information related to the design 
 
 == Building the Compiler ==
 
-These pages give an overview of the general process of building ispc from source.
-* [[Building ispc: Windows|Building ispc from source on Windows]]
-* [[Building ispc: Linux and Mac OS X|Building ispc from source on Linux and Mac OS X]]
-
+This page gives an overview of the general process of building ispc from source.
+* [[Building ispc]]
 
 ispc uses the LLVM libraries--here is a page that tracks [[LLVM bugs|bugs in LLVM that impact ispc]].
 
