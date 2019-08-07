@@ -3,7 +3,7 @@ Building ispc from source is relatively straightforward.
 You may use [docker files](https://github.com/ispc/ispc/tree/master/docker) as a reference how to build LLVM and ISPC on Ubuntu and Fedora. Dockers for Windows are coming soon.
 
 ### Prerequisites
-* CMake 3.8 or later - http://www.cmake.org/cmake/resources/software.html/
+* CMake 3.12 or later - http://www.cmake.org/cmake/resources/software.html/
 * Python 2.7 - http://www.python.org/download/
 * Bison 2.4 or later.  (Unfortunately, the version that ships with macOS is 2.3).  Bison can be downloaded from http://www.gnu.org/software/bison/ or installed via third-party package manager (for example, Cygwin package manager on Windows, HomeBrew on macOS). 
 * Flex 2.5 or later.  (Run <tt>flex --version</tt> to check.)  Flex can be downloaded from http://flex.sourceforge.net/ (or use Cygwin on Windows, HomeBrew on macOS).
