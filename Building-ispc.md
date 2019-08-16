@@ -87,7 +87,7 @@ By default the following combinations are supported:
 * Linux host - Linux, macOS, Android targets
 * macOS host - Linux, macOS, Android, iOS targets
 
-Depending on which target OS are selected you will be asked to provide additional paths:
+Depending on which target OSes are selected you will be asked to provide additional paths:
 * **ISPC_GNUWIN32_PATH** - path to the root of [GnuWin32](http://gnuwin32.sourceforge.net/)
 * **ISPC_MACOS_SDK_PATH** - path to the root of Mac OS SDK (is available on macOS systems)
 * **ISPC_ANDROID_NDK_PATH** - path to the root of [Android NDK](https://developer.android.com/ndk) 
