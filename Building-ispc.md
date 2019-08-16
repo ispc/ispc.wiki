@@ -42,7 +42,7 @@ On Windows:
 
 Once LLVM is installed, make sure that the <tt>bin</tt> directory it installs its binaries into is in your PATH.  (In particular, the tools <tt>llvm-config</tt> and <tt>clang</tt> must be available to build ispc.
 
-### 2. Building ispc
+### 2. Building ISPC
 You're now ready to build ispc:
 
 * Create a build directory <tt>mkdir build</tt>
@@ -52,7 +52,7 @@ On Linux/Mac OS:
 * If you are building on RHEL 6.x or CentOS 6.x, and are seeing "/usr/bin/ld: cannot find -lstdc++" during link of ispc, you will need to install the libstdc++-static package. 
 * The static repository may need to be explicitly enabled.  For example on RHEL 6.x, edit /etc/yum.repos.d/redhat.repo and set enabled = 1 in the [rhel-6-workstation-optional-rpms] section.
 * If you run into the following error: <tt>/usr/include/gnu/stubs.h:7:11: fatal error: 'gnu/stubs-32.h' file not found</tt> you will need to install the 32-bit version of the glibc-devel package as explained at http://stackoverflow.com/questions/7412548/gnu-stubs-32-h-no-such-file-or-directory.
-* Run cmake from build directory with the following options: <tt>cmake -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/bin -DCMAKE_CXX_COMPILER=clang++ path/to/ispc/source/root </tt>
+* Run cmake from build directory with the following options: <tt>cmake -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/bin path/to/ispc/source/root </tt>
 * Run <tt>make</tt>, and then <tt>make install</tt>. You may want to speed up your build with -jN switch, where N is number of parallel jobs to run.
 
 On Windows:
@@ -69,8 +69,26 @@ ispc usually builds with recent versions of the LLVM development top-of-tree, th
 #### ISPC-specific variables
 * **ARM_ENABLED** - build ISPC with ARM support
 * **NVPTX_ENABLED** - build ISPC with NVPTX support
+* **ISPC_INCLUDE_EXAMPLES** - generate build targets for the ISPC examples
+* **ISPC_INCLUDE_TESTS** - generate build targets for the ISPC tests
+* **ISPC_INCLUDE_UTILS** - generate build targets for the utils
+* **ISPC_PREPARE_PACKAGE** - generate build targets for ISPC package. It also disables generation of build targets for examples and sets static link for Linux packages.
+* **ISPC_NO_DUMPS** - turn off functionality, which requires LLVM dump() functions
 
 You can specify path to required tools using the following variables:
 * **BISON_EXECUTABLE** - absolute path to Bison executable
 * **FLEX_EXECUTABLE** - absolute path to Flex executable
 * **M4_EXECUTABLE** - absolute path to m4 executable
+
+### 3. Building ISPC with cross OS compilation support
+You can build ISPC with cross OS compilation support by passing -DISPC_CROSS=ON to cmake command described in section 2. Depending on your host system ISPC may be built for Windows, Linux, macOS, Android, iOS and PS4 targets. You can disable any target system by passing -DISPC_[WINDOWS|LINUX|MACOS|ANDROID|IOS|PS4]_TARGET=OFF to cmake.
+By default the following combinations are supported:
+* Windows host - Windows, Linux, macOS, Android, PS4 targets
+* Linux host - Linux, macOS, Android targets
+* macOS host - Linux, macOS, Android, iOS targets
+
+Depending on which target OS are selected you will be asked to provide additional paths:
+* **ISPC_GNUWIN32_PATH** - path to the root of [GnuWin32](http://gnuwin32.sourceforge.net/)
+* **ISPC_MACOS_SDK_PATH** - path to the root of Mac OS SDK (is available on macOS systems)
+* **ISPC_ANDROID_NDK_PATH** - path to the root of [Android NDK](https://developer.android.com/ndk) 
+* **ISPC_IOS_SDK_PATH** - path to the root of iPhoneOS SDK (is available on macOS systems)
