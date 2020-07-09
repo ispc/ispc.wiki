@@ -56,15 +56,15 @@ On Linux/Mac OS:
 * Run <tt>make</tt>, and then <tt>make install</tt>. You may want to speed up your build with -jN switch, where N is number of parallel jobs to run.
 
 On Windows:
-* Run cmake from build directory with the following options: <tt>cmake -G "Visual Studio 15" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/bin path/to/ispc/source/root </tt>
+* Run cmake from build directory with the following options: <tt>cmake -G "Visual Studio 16" -Thost=x64 -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/bin path/to/ispc/source/root </tt>
 * Open ispc.sln from the build directory. Select the 'Release' build and then build the solution
 * Right-click on "INSTALL" in the solution explorer, and choose "build". This copies the appropriate files into the install directory.
 
 You should have an ispc binary in the top-level <tt>ispc</tt> directory when the build completes. Add /absolute/path/to/ispc/bin to your PATH and you're ready to go!
 
-A note regarding versions of LLVM: ispc builds and runs correctly with LLVM 3.6 and later, but support for this release of LLVM will be discontinued.  LLVM 8.0 generates better code, so is recommended if possible.
+A note regarding versions of LLVM: ispc builds and runs correctly with LLVM 8.0 and later. LLVM 10.0 generates better code, so is recommended if possible.
 
-ispc usually builds with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT.  It is currently recommended that you build with LLVM 8.0 unless you have a specific reason for using the development branch.
+ispc usually builds with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT.  It is currently recommended that you build with LLVM 10.0 unless you have a specific reason for using the development branch.
 
 #### ISPC-specific variables
 * **ARM_ENABLED** - build ISPC with ARM support
