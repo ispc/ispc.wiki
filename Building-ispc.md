@@ -7,7 +7,7 @@ You may use [docker files](https://github.com/ispc/ispc/tree/master/docker) as a
 * Python 3.0 or later - http://www.python.org/download/
 * Bison 2.4 or later.  (Unfortunately, the version that ships with macOS is 2.3).  Bison can be downloaded from http://www.gnu.org/software/bison/ or installed via third-party package manager (for example, Cygwin package manager on Windows, HomeBrew on macOS). 
 * Flex 2.5 or later.  (Run <tt>flex --version</tt> to check.)  Flex can be downloaded from http://flex.sourceforge.net/ (or use Cygwin on Windows, HomeBrew on macOS).
-* GIT client to check out LLVM and ISPC sources accordingly.
+* GIT client to check out LLVM and ISPC sources accordingly. Make sure that <tt>git</tt> has access to the Internet, i.e. all proxy settings are in place.
 
 Additionally, on Windows you need:
 * Visual Studio 2019 or Visual Studio 2019 Build Tools
@@ -15,10 +15,10 @@ Additionally, on Windows you need:
 * GnuWin32 (for LLVM build) - [[http://gnuwin32.sourceforge.net/]];
 
 ### 1. Building LLVM 
-First, install the LLVM headers and libraries and the clang compiler on your system. **For successful ISPC build LLVM must be built with proper flags**. Recommended way to build LLVM is to use <tt>alloy.py</tt> script from <tt>ispc</tt> repo. It passes all required flags depending on LLVM version and applies required patches. An alternative, is to build it manually.
+First, install the LLVM headers and libraries and the clang compiler on your system. **For successful ISPC build LLVM must be built with proper flags**. Recommended way to build LLVM is to use <tt>alloy.py</tt> script from <tt>ispc</tt> repo. It passes all required flags depending on LLVM version and applies required patches. An alternative is to build it manually.
 
 _Note: all examples below are using LLVM 10.0 version but you can use any supported LLVM version._
-_Note: make sure that <tt>git</tt> is available on your system and has access to the Internet, i.e. all proxy settings are in place.
+
 #### [Recommended] Building LLVM using alloy.py script:
 
 * You need to set LLVM_HOME environment variable to the directory where your llvm build will reside. It's also recommended to set ISPC_HOME environment variable to the path of ispc repository (i.e. where alloy.py is), but it's optional.
