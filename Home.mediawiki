@@ -1,15 +1,15 @@
-Welcome to the ispc wiki!  This wiki collects information related to the design and implementation of the ispc compiler for anyone working on the source code.  For now, documentation about using the ispc compiler is collected in the user's guide ([http://ispc.github.com/ispc.html]); it's an open question whether that should be transitioned to a wiki format as well.
+Welcome to the ISPC wiki!  This wiki collects information related to the design and implementation of the ISPC compiler for anyone working on the source code.  For now, documentation about using the ISPC compiler is collected in the user's guide ([http://ispc.github.com/ispc.html]); it's an open question whether that should be transitioned to a wiki format as well.
 
 == Building the Compiler ==
 
-This page gives an overview of the general process of building ispc from source.
-* [[Building ispc]]
+This page gives an overview of the general process of building ISPC from the source.
+* [[Building ISPC]]
 
-ispc uses the LLVM libraries--here is a page that tracks [[LLVM bugs|bugs in LLVM that impact ispc]].
+ISPC uses the LLVM libraries--here is a page that tracks [[LLVM bugs|bugs in LLVM that impact ispc]].
 
 == Testing the Compiler ==
 
-The compiler tests should always be run before any check in.
+The compiler tests should always be run before any check-in.
 * [[Test system|Test system]]
 * [[Regression tests|Running the ispc regression tests]]
 
