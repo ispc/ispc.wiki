@@ -3,18 +3,18 @@
 ==Test system files overview:==
 ===The system consists of three main scripts:===
 *	'''alloy.py''' - the main part of test system (doesn’t work on Windows currently). This script executes other scripts and gathers their results.
-*	'''run-tests.py''' - stability part of test system. The script reports names of failing tests for a given target.
+*	'''run_tests.py''' - stability part of test system. The script reports names of failing tests for a given target.
 *	'''perf.py''' - performance part of test system. The script runs performance tests and reports out results for a given compiler. 
 Also system has some additional files:
 *	'''fail_db.txt''' - file with list of known fails.
-*	'''test-static.cpp''' - C++ file, which executes ISPC functions in stability testing.
+*	'''test_static.cpp''' - C++ file, which executes ISPC functions in stability testing.
 *	'''perf.ini''' - configuration file for performance testing.
 *	'''common.py''' - file with common functions of test system.
 *	'''check_env.py''' - script which reports which tools, SDE and compilers are in your PATHs and other relevant environment variables
 Tests are in three directories:
 *	'''examples''' - performance tests. Each test in its folder
-*	'''tests''' - stability tests. Executes through test-static.cpp 
-*	'''tests-errors''' - negative stability tests (which should report an error).
+*	'''tests''' - stability tests. Executes through test_static.cpp 
+*	'''tests_errors''' - negative stability tests (which should report an error).
 
 
 ==Main usage==
