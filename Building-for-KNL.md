@@ -7,7 +7,7 @@ ISPC utilizes LLVM support for knl (needs LLVM 3.7 and newer) to create an objec
   ```
   clang++ -O2 -march=knl main.cpp mytest.o -o mytest.ispc.run
   ```
-  + Run your application under [Intel SDE](https://software.intel.com/en-us/articles/intel-xeon-phi-coprocessor-code-named-knights-landing-application-readiness):
+  + Run your application under [Intel SDE](https://www.intel.com/content/www/us/en/developer/articles/tool/software-development-emulator.html):
   ```
   sde -knl -- mytest.ispc.run
   ```
