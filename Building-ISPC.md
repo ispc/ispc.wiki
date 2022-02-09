@@ -3,39 +3,39 @@ Building ISPC from the source is relatively straightforward.
 You may use [docker files](https://github.com/ispc/ispc/tree/master/docker) as a reference on how to build LLVM and ISPC on Ubuntu and Fedora. Dockers for Windows are coming soon.
 
 ### Prerequisites
-* CMake 3.13 or later - http://www.cmake.org/cmake/resources/software.html/
+* CMake 3.14 or later - http://www.cmake.org/cmake/resources/software.html/
 * Python 3.0 or later - http://www.python.org/download/
 * Bison 3.0 or later.  (Unfortunately, the version that ships with macOS is 2.3).  Bison can be downloaded from http://www.gnu.org/software/bison/ or installed via third-party package manager (for example, Cygwin package manager on Windows, HomeBrew on macOS). 
 * Flex 2.6 or later.  (Run <tt>flex --version</tt> to check.)  Flex can be downloaded from http://flex.sourceforge.net/ (or use Cygwin on Windows, HomeBrew on macOS).
 * GIT client to check out LLVM and ISPC sources accordingly. Make sure that <tt>git</tt> has access to the Internet, i.e. all proxy settings are in place.
 
 Additionally, on Windows you need:
-* Visual Studio 2019 or Visual Studio 2019 Build Tools
-* m4 macro processor. You can install it using Cygwin package manager.
+* Visual Studio 2019/Visual Studio 2019 Build Tools or later
+* m4 macro processor. You can install it using the Cygwin package manager.
 * GnuWin32 (for LLVM build) - [[http://gnuwin32.sourceforge.net/]];
 
 ### 1. Building LLVM 
 First, install the LLVM headers and libraries and the clang compiler on your system. **For successful ISPC build LLVM must be built with proper flags**. Recommended way to build LLVM is to use <tt>alloy.py</tt> script from <tt>ispc</tt> repo. It passes all required flags depending on LLVM version and applies required patches. An alternative is to build it manually.
 
-_Note: all examples below are using LLVM 11.0 version but you can use any supported LLVM version._
+_Note: all examples below are using LLVM 12.0 version but you can use any supported LLVM version._
 
 #### [Recommended] Building LLVM using alloy.py script:
 
 * You need to set LLVM_HOME environment variable to the directory where your llvm build will reside. It's also recommended to set ISPC_HOME environment variable to the path of ispc repository (i.e. where alloy.py is), but it's optional.
-* Run the script: <tt>alloy.py -b --version=11.0</tt>. It will take about an hour on an average quad-core laptop. It is hardly recommended to use <tt>--selfbuild</tt> switch on Linux/Mac OS, it will ensure that both <tt>ispc</tt> and <tt>llvm libraries</tt> are built with the same compiler. This switch is not supported on Windows at the moment.
+* Run the script: <tt>alloy.py -b --version=12.0</tt>. It will take about an hour on an average quad-core laptop. It is hardly recommended to use <tt>--selfbuild</tt> switch on Linux/Mac OS, it will ensure that both <tt>ispc</tt> and <tt>llvm libraries</tt> are built with the same compiler. This switch is not supported on Windows at the moment.
 
 #### Building LLVM manually:
-* git clone https://github.com/llvm/llvm-project.git llvm-11.0.
-* git checkout -b llvmorg-11.0.0 llvmorg-11.0.0.
-* Apply all patches using `git apply` related to the required llvm version from ISPC_HOME/llvm_patches `ls /ispc/llvm_patches | grep 11_0`.
-* Create <tt>build-11.0</tt> and <tt>bin-11.0</tt> directories next to <tt>llvm-11.0</tt>.
+* git clone https://github.com/llvm/llvm-project.git llvm-12.0.
+* git checkout -b llvmorg-12.0.0 llvmorg-12.0.0.
+* Apply all patches using `git apply` related to the required llvm version from ISPC_HOME/llvm_patches `ls /ispc/llvm_patches | grep 12_0`.
+* Create <tt>build-12.0</tt> and <tt>bin-12.0</tt> directories next to <tt>llvm-12.0</tt>.
 
 On Linux/Mac OS:
-* Run <tt>cmake</tt> from <tt>build-11.0</tt> directory with the following options: <tt>cmake  -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-11.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON   -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON  -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86  -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly  ../llvm-11.0.0.src</tt>.
+* Run <tt>cmake</tt> from <tt>build-12.0</tt> directory with the following options: <tt>cmake  -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-12.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON   -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON  -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86  -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly  ../llvm-12.0.0.src</tt>.
 * Run <tt>make</tt>, and then <tt>make install</tt>. You may want to speed up your build with -jN switch, where N is the number of parallel jobs to run.
 
 On Windows:
-* Run <tt>cmake</tt> from <tt>build-11.0</tt> directory with the following options: <tt>cmake -G "Visual Studio 16" -Thost=x64 -DLLVM_LIT_TOOLS_DIR=/absolute/path/to/GnuWin32/bin -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-11.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86 -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly ../llvm-11.0.0.src</tt>.
+* Run <tt>cmake</tt> from <tt>build-12.0</tt> directory with the following options: <tt>cmake -G "Visual Studio 16" -Thost=x64 -DLLVM_LIT_TOOLS_DIR=/absolute/path/to/GnuWin32/bin -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-12.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86 -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly ../llvm-12.0.0.src</tt>.
 * Open the 'LLVM.sln' file in the LLVM directory.  Select the 'Release' build.
 * Right-click on "ALL_BUILD" in the solution explorer, and choose "build". 
 * Right-click on "INSTALL" in the solution explorer, and choose "build". This copies the appropriate files into the install directory.
@@ -60,15 +60,14 @@ On Windows:
 * Open ispc.sln from the build directory. Select the 'Release' build and then build the solution
 * Right-click on "INSTALL" in the solution explorer, and choose "build". This copies the appropriate files into the install directory.
 
-You should have an ispc binary in the top-level <tt>ispc</tt> directory when the build completes. Add /absolute/path/to/ispc/bin to your PATH and you're ready to go!
+You should have an `ispc` binary in the top-level <tt>ispc</tt> directory when the build completes. Add /absolute/path/to/ispc/bin to your PATH and you're ready to go!
 
-A note regarding versions of LLVM: ISPC for CPU builds and runs correctly with LLVM 8.0 and later. LLVM 11.0 generates better code, so is recommended if possible. ISPC for GPU can be built with LLVM 10.0 only currently.
+A note regarding versions of LLVM: ISPC for CPU builds and runs correctly with LLVM 8.0 and later. LLVM 12.0 generates better code, so is recommended if possible.
 
-ispc usually builds with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT.  It is currently recommended that you build with LLVM 11.0 unless you have a specific reason for using the development branch.
+`ispc` usually builds with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT.  It is currently recommended that you build with LLVM 12.0 unless you have a specific reason for using the development branch.
 
 #### ISPC-specific variables
 * **ARM_ENABLED** - build ISPC with ARM support
-* **NVPTX_ENABLED** - build ISPC with NVPTX support
 * **ISPC_INCLUDE_EXAMPLES** - generate build targets for the ISPC examples
 * **ISPC_INCLUDE_TESTS** - generate build targets for the ISPC tests
 * **ISPC_INCLUDE_UTILS** - generate build targets for the utils
@@ -80,8 +79,8 @@ You can specify path to required tools using the following variables:
 * **FLEX_EXECUTABLE** - absolute path to Flex executable
 * **M4_EXECUTABLE** - absolute path to m4 executable
 
-### 3. Building ISPC with cross OS compilation support
-You can build ISPC with cross OS compilation support by passing -DISPC_CROSS=ON to cmake command described in section 2. Depending on your host system ISPC may be built for Windows, Linux, macOS, Android, iOS and PS4 targets. You can disable any target system by passing -DISPC_[WINDOWS|LINUX|MACOS|ANDROID|IOS|PS4]_TARGET=OFF to cmake.
+### 3. Building ISPC with cross-OS compilation support
+You can build ISPC with cross-OS compilation support by passing -DISPC_CROSS=ON to CMake command described in section 2. Depending on your host system ISPC may be built for Windows, Linux, macOS, Android, iOS and PS4 targets. You can disable any target system by passing -DISPC_[WINDOWS|LINUX|MACOS|ANDROID|IOS|PS4]_TARGET=OFF to CMake.
 By default the following combinations are supported:
 * Windows host - Windows, Linux, macOS, Android, PS4 targets
 * Linux host - Linux, macOS, Android targets
