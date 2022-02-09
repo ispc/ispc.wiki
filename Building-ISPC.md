@@ -55,7 +55,7 @@ You're now ready to build ISPC:
 * Create a build directory <tt>mkdir build</tt> in ISPC root folder.
 
 On Linux/Mac OS:
-* Run CMake from build directory with the following options: <tt>cmake -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/bin path/to/ispc/source/root </tt>
+* Run CMake from build directory with the following options: <tt>cmake -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder path/to/ispc/source/root </tt>
 * Run <tt>make</tt>, and then <tt>make install</tt>. You may want to speed up your build with -jN switch, where N is a number of parallel jobs to run.
 
 Known issues and workarounds:
@@ -65,11 +65,11 @@ Known issues and workarounds:
 * If you run into the following error: <tt>/usr/include/gnu/stubs.h:7:11: fatal error: 'gnu/stubs-32.h' file not found</tt> you will need to install the 32-bit version of the glibc-devel package as explained at http://stackoverflow.com/questions/7412548/gnu-stubs-32-h-no-such-file-or-directory.
 
 On Windows:
-* Run cmake from build directory with the following options: <tt>cmake -G "Visual Studio 16" -Thost=x64 -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/bin path/to/ispc/source/root </tt>
-* Open ispc.sln from the build directory. Select the 'Release' configuration and `x64` platform and then build the solution
+* Run cmake from build directory with the following options: <tt>cmake -G "Visual Studio 16" -Thost=x64 -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder path/to/ispc/source/root </tt>
+* Open ispc.sln from the build directory. Select the `Release` configuration and `x64` platform and then build the solution
 * Right-click on "INSTALL" in the solution explorer, and choose "Build". This copies the appropriate files into the install directory.
 
-Add /absolute/path/to/ispc/bin to your PATH and you're ready to go!
+Add /absolute/path/to/ispc/install/folder/bin to your PATH and you're ready to go!
 
 A note regarding versions of LLVM: LLVM 10.0 and later are supported. ISPC usually can be built with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT. It is currently recommended that you build with LLVM 12.0 unless you have a specific reason for using any other LLVM branch.
 
@@ -98,3 +98,33 @@ Depending on which target OSes are selected you will be asked to provide additio
 * **ISPC_MACOS_SDK_PATH** - path to the root of Mac OS SDK (is available on macOS systems)
 * **ISPC_ANDROID_NDK_PATH** - path to the root of [Android NDK](https://developer.android.com/ndk) 
 * **ISPC_IOS_SDK_PATH** - path to the root of iOS SDK (is available on macOS systems)
+
+### 4. Building ISPC with Xe support
+Xe-enabled build is supported on Windows and Linux, and it has three additional dependencies:
+* [KhronosGroup/SPIRV-LLVM-Translator](https://github.com/KhronosGroup/SPIRV-LLVM-Translator)
+* [intel/vc-intrinsics](https://github.com/intel/vc-intrinsics)
+* [oneapi-src/level-zero](https://github.com/oneapi-src/level-zero)
+Please use exact commits SHA as used in [Dockerfile](https://github.com/ispc/ispc/blob/main/docker/centos/7/xpu_ispc_build/Dockerfile) and the same LLVM as you plan to build ISPC.
+CMake commands used in [Dockerfile](https://github.com/ispc/ispc/blob/main/docker/centos/7/xpu_ispc_build/Dockerfile) are applicable for both Windows and Linux. Install build artifacts from SPIRV-LLVM-Translator and vc-intrinsics to one folder (`XE_DEPS_DIR`) and artifacts from level-zero build to another folder (`L0_ROOT_DIR`).
+Now you're ready to build ISPC with Xe support:
+
+On Linux:
+
+* `cmake .. -DXE_ENABLED=ON -DXE_DEPS_DIR=$XE_DEPS -DLEVEL_ZERO_ROOT=$L0_ROOT_DIR -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder`
+* `make install`
+
+On Windows:
+* `cmake -G "Visual Studio 16" -Thost=x64 -DXE_ENABLED=ON -DXE_DEPS_DIR=%XE_DEPS% -DLEVEL_ZERO_ROOT=%L0_ROOT_DIR% -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder`
+* Open Visual Studio and build the solution as described in Section 2
+
+### 5. Building ISPC package with cross-compilation and Xe support
+
+If you want to build a complete ISPC package with cross-compilation and Xe support, you need to have all dependencies prepared as described in Sections 3, 4 and run the following CMake commands:
+
+On Linux:
+* `cmake .. -DISPC_PREPARE_PACKAGE=ON -DISPC_CROSS=ON -DXE_ENABLED=ON -DXE_DEPS_DIR=$XE_DEPS -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder && make -j8 package`
+
+On Windows:
+* `cmake -G "Visual Studio 16" -Thost=x64 -DXE_ENABLED=ON -DXE_DEPS_DIR=%XE_DEPS% -DLEVEL_ZERO_ROOT=%L0_ROOT_DIR% -DISPC_CROSS=ON -DISPC_GNUWIN32_PATH=DISPC_GNUWIN32_PATH=/absolute/path/to/GnuWin32/bin -DISPC_PREPARE_PACKAGE=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder`
+* Open ispc.sln from the build directory. Select the `Release` configuration and `x64` platform and then build the solution
+* Right-click on "PACKAGE" in the solution explorer, and choose "Build". This copies the appropriate files into the install directory.
