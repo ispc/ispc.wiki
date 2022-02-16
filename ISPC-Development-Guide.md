@@ -1,10 +1,17 @@
+# Table of contents
+[Building ISPC](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#building-ispc)
+* [Prerequisites](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#prerequisites)
+* [1. Building LLVM](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#1-building-llvm)
+* [2. Building ISPC](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#2-building-ispc)
+  * [2.1. Building ISPC for CPU development](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#2-building-ispc)
+
 # Building ISPC
 
 Building ISPC from the source is relatively straightforward.
 
 You may use [docker files](https://github.com/ispc/ispc/tree/main/docker) as a reference on how to build LLVM and ISPC on different Linux systems.
 
-### Prerequisites
+## Prerequisites
 * CMake 3.14 or later - http://www.cmake.org/cmake/resources/software.html/
 * Python 3.0 or later - http://www.python.org/download/
 * Bison 3.0 or later.  (Unfortunately, the version that ships with macOS is 2.3).  Bison can be downloaded from http://www.gnu.org/software/bison/ or installed via third-party package manager (for example, Cygwin package manager on Windows, HomeBrew on macOS). 
@@ -16,7 +23,7 @@ Additionally, on Windows you need:
 * m4 macro processor. You can install it using the Cygwin package manager.
 * GnuWin32 (for LLVM build) - [[http://gnuwin32.sourceforge.net/]];
 
-### 1. Building LLVM 
+## 1. Building LLVM 
 First, install the LLVM headers and libraries and the clang compiler on your system. **For successful ISPC build LLVM must be built with proper flags**. Recommended way to build LLVM is to use <tt>alloy.py</tt> script from <tt>ispc</tt> repo. It passes all required flags depending on LLVM version and applies required patches. An alternative is to build it manually.
 
 _Note: all examples below are using LLVM 12.0 version but you can use any supported LLVM version._
@@ -51,7 +58,9 @@ On Windows:
 
 Once LLVM is installed, make sure that the <tt>bin</tt> directory it installs its binaries into is in your PATH.  (In particular, the tools <tt>llvm-config</tt> and <tt>clang</tt> must be available to build ispc.
 
-### 2. Building ISPC
+## 2. Building ISPC
+
+### 2.1. Building ISPC for CPU development
 You're now ready to build ISPC:
 
 * Create a build directory <tt>mkdir build</tt> in ISPC root folder.
@@ -88,7 +97,7 @@ You can specify path to required tools using the following variables:
 * **FLEX_EXECUTABLE** - absolute path to Flex executable
 * **M4_EXECUTABLE** - absolute path to m4 executable
 
-### 3. Building ISPC with cross-OS compilation support
+### 2.2. Building ISPC with cross-OS compilation support
 You can build ISPC with cross-OS compilation support by passing `-DISPC_CROSS=ON` on Linux/macOS and `-DISPC_CROSS=ON -DISPC_GNUWIN32_PATH=/absolute/path/to/GnuWin32/bin` on Windows to CMake command described in section 2. Depending on your host system ISPC may be built for Windows, Linux, FreeBSD, macOS, Android, iOS, and PS targets. You can disable any target system by passing -DISPC_[WINDOWS|LINUX|FREEBSD|MACOS|ANDROID|IOS|PS]_TARGET=OFF to CMake.
 By default the following combinations are supported:
 * Windows host - Windows, Linux, FreeBSD, Android, PS targets
@@ -101,7 +110,7 @@ Depending on which target OSes are selected you will be asked to provide additio
 * **ISPC_ANDROID_NDK_PATH** - path to the root of [Android NDK](https://developer.android.com/ndk) 
 * **ISPC_IOS_SDK_PATH** - path to the root of iOS SDK (is available on macOS systems)
 
-### 4. Building ISPC with Xe support
+### 2.3 Building ISPC with Xe support
 Xe-enabled build is supported on Windows and Linux, and it has three additional dependencies:
 * [KhronosGroup/SPIRV-LLVM-Translator](https://github.com/KhronosGroup/SPIRV-LLVM-Translator)
 * [intel/vc-intrinsics](https://github.com/intel/vc-intrinsics)
@@ -119,7 +128,7 @@ On Windows:
 * `cmake -G "Visual Studio 16" -Thost=x64 -DXE_ENABLED=ON -DXE_DEPS_DIR=%XE_DEPS% -DLEVEL_ZERO_ROOT=%L0_ROOT_DIR% -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder`
 * Open Visual Studio and build the solution as described in Section 2
 
-### 5. Building ISPC package with cross-compilation and Xe support
+### 2.4. Building ISPC package with cross-compilation and Xe support
 
 If you want to build a complete ISPC package with cross-compilation and Xe support, you need to have all dependencies prepared as described in Sections 3, 4 and run the following CMake commands:
 
