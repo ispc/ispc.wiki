@@ -1,3 +1,5 @@
+# Building ISPC
+
 Building ISPC from the source is relatively straightforward.
 
 You may use [docker files](https://github.com/ispc/ispc/tree/main/docker) as a reference on how to build LLVM and ISPC on different Linux systems.
