@@ -1,12 +1,12 @@
 # Table of contents
-* [Building ISPC](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#building-ispc)
-  * [Prerequisites](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#prerequisites)
-  * [1. Building LLVM](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#1-building-llvm)
-  * [2. Building ISPC](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#2-building-ispc)
-    * [2.1 Building ISPC for CPU development](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#21-building-ispc-for-cpu-development)
-    * [2.2 Building ISPC with cross OS compilation support](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#22-building-ispc-with-cross-os-compilation-support)
-    * [2.3 Building ISPC with Xe support](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#23-building-ispc-with-xe-support)
-    * [2.4 Building ISPC package with cross-compilation and Xe support](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#24-building-ispc-package-with-cross-compilation-abd-xe-support)
+* [Building ISPC](#building-ispc)
+  * [Prerequisites](#prerequisites)
+  * [1. Building LLVM](#1-building-llvm)
+  * [2. Building ISPC](#2-building-ispc)
+    * [2.1 Building ISPC for CPU development](#21-building-ispc-for-cpu-development)
+    * [2.2 Building ISPC with cross OS compilation support](#22-building-ispc-with-cross-os-compilation-support)
+    * [2.3 Building ISPC with Xe support](#23-building-ispc-with-xe-support)
+    * [2.4 Building ISPC package with cross-compilation and Xe support](#24-building-ispc-package-with-cross-compilation-and-xe-support)
 
 # Building ISPC
 
