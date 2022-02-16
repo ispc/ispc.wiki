@@ -19,7 +19,7 @@ You may use [docker files](https://github.com/ispc/ispc/tree/main/docker) as a r
 * python 3.6 or later - use your package manager to install or to go http://www.python.org/download/
 * bison 3.0 or later - use your package manager to install. Note that default version that comes with macOS is too old (2.3), using HomeBrew to get a newer one is recommended. 
 * flex 2.6 or later - use your package manager to install.
-* m4 macro processor - use your package manager to install.
+* m4 1.4 macro processor - use your package manager to install.
 * git client to check out LLVM and ISPC sources accordingly. Make sure that <tt>git</tt> has access to the Internet, i.e. all proxy settings are in place.
 
 On Windows, Cygwin package manager is recommended, but other ways to install required dependencies should be ok. Additionally, on Windows you need:
