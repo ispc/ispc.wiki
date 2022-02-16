@@ -16,9 +16,10 @@ You may use [docker files](https://github.com/ispc/ispc/tree/main/docker) as a r
 
 ## Prerequisites
 * CMake 3.14 or later - http://www.cmake.org/cmake/resources/software.html/
-* Python 3.0 or later - http://www.python.org/download/
+* Python 3.6 or later - http://www.python.org/download/
 * Bison 3.0 or later.  (Unfortunately, the version that ships with macOS is 2.3).  Bison can be downloaded from http://www.gnu.org/software/bison/ or installed via third-party package manager (for example, Cygwin package manager on Windows, HomeBrew on macOS). 
 * Flex 2.6 or later.  (Run <tt>flex --version</tt> to check.)  Flex can be downloaded from http://flex.sourceforge.net/ (or use Cygwin on Windows, HomeBrew on macOS).
+* M4 1.4 or later.
 * GIT client to check out LLVM and ISPC sources accordingly. Make sure that <tt>git</tt> has access to the Internet, i.e. all proxy settings are in place.
 
 Additionally, on Windows you need:
