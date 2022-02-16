@@ -15,16 +15,15 @@ Building ISPC from the source is relatively straightforward.
 You may use [docker files](https://github.com/ispc/ispc/tree/main/docker) as a reference on how to build LLVM and ISPC on different Linux systems.
 
 ## Prerequisites
-* CMake 3.14 or later - http://www.cmake.org/cmake/resources/software.html/
-* Python 3.6 or later - http://www.python.org/download/
-* Bison 3.0 or later.  (Unfortunately, the version that ships with macOS is 2.3).  Bison can be downloaded from http://www.gnu.org/software/bison/ or installed via third-party package manager (for example, Cygwin package manager on Windows, HomeBrew on macOS). 
-* Flex 2.6 or later.  (Run <tt>flex --version</tt> to check.)  Flex can be downloaded from http://flex.sourceforge.net/ (or use Cygwin on Windows, HomeBrew on macOS).
-* M4 1.4 or later.
-* GIT client to check out LLVM and ISPC sources accordingly. Make sure that <tt>git</tt> has access to the Internet, i.e. all proxy settings are in place.
+* CMake 3.14 or later - use your package manager to install or to go http://www.cmake.org/cmake/resources/software.html
+* python 3.6 or later - use your package manager to install or to go http://www.python.org/download/
+* bison 3.0 or later - use your package manager to install. Note that default version that comes with macOS is too old (2.3), using HomeBrew to get a newer one is recommended. 
+* flex 2.6 or later - use your package manager to install.
+* m4 macro processor - use your package manager to install.
+* git client to check out LLVM and ISPC sources accordingly. Make sure that <tt>git</tt> has access to the Internet, i.e. all proxy settings are in place.
 
-Additionally, on Windows you need:
+On Windows, Cygwin package manager is recommended, but other ways to install required dependencies should be ok. Additionally, on Windows you need:
 * Visual Studio 2019/Visual Studio 2019 Build Tools or later
-* m4 macro processor. You can install it using the Cygwin package manager.
 * GnuWin32 (for LLVM build) - [[http://gnuwin32.sourceforge.net/]];
 
 ## 1. Building LLVM 
