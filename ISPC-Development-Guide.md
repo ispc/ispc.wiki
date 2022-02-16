@@ -1,9 +1,12 @@
 # Table of contents
-[Building ISPC](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#building-ispc)
-* [Prerequisites](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#prerequisites)
-* [1. Building LLVM](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#1-building-llvm)
-* [2. Building ISPC](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#2-building-ispc)
-  * [2.1. Building ISPC for CPU development](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#2-building-ispc)
+* [Building ISPC](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#building-ispc)
+  * [Prerequisites](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#prerequisites)
+  * [1. Building LLVM](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#1-building-llvm)
+  * [2. Building ISPC](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#2-building-ispc)
+    * [2.1 Building ISPC for CPU development](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#21-building-ispc-for-cpu-development)
+    * [2.2 Building ISPC with cross OS compilation support](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#22-building-ispc-with-cross-os-compilation-support)
+    * [2.3 Building ISPC with Xe support](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#23-building-ispc-with-xe-support)
+    * [2.4 Building ISPC package with cross-compilation and Xe support](https://github.com/ispc/ispc/wiki/ISPC-Development-Guide#24-building-ispc-package-with-cross-compilation-abd-xe-support)
 
 # Building ISPC
 
@@ -60,7 +63,7 @@ Once LLVM is installed, make sure that the <tt>bin</tt> directory it installs it
 
 ## 2. Building ISPC
 
-### 2.1. Building ISPC for CPU development
+### 2.1 Building ISPC for CPU development
 You're now ready to build ISPC:
 
 * Create a build directory <tt>mkdir build</tt> in ISPC root folder.
@@ -97,7 +100,7 @@ You can specify path to required tools using the following variables:
 * **FLEX_EXECUTABLE** - absolute path to Flex executable
 * **M4_EXECUTABLE** - absolute path to m4 executable
 
-### 2.2. Building ISPC with cross-OS compilation support
+### 2.2 Building ISPC with cross-OS compilation support
 You can build ISPC with cross-OS compilation support by passing `-DISPC_CROSS=ON` on Linux/macOS and `-DISPC_CROSS=ON -DISPC_GNUWIN32_PATH=/absolute/path/to/GnuWin32/bin` on Windows to CMake command described in section 2. Depending on your host system ISPC may be built for Windows, Linux, FreeBSD, macOS, Android, iOS, and PS targets. You can disable any target system by passing -DISPC_[WINDOWS|LINUX|FREEBSD|MACOS|ANDROID|IOS|PS]_TARGET=OFF to CMake.
 By default the following combinations are supported:
 * Windows host - Windows, Linux, FreeBSD, Android, PS targets
@@ -128,7 +131,7 @@ On Windows:
 * `cmake -G "Visual Studio 16" -Thost=x64 -DXE_ENABLED=ON -DXE_DEPS_DIR=%XE_DEPS% -DLEVEL_ZERO_ROOT=%L0_ROOT_DIR% -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder`
 * Open Visual Studio and build the solution as described in Section 2
 
-### 2.4. Building ISPC package with cross-compilation and Xe support
+### 2.4 Building ISPC package with cross-compilation and Xe support
 
 If you want to build a complete ISPC package with cross-compilation and Xe support, you need to have all dependencies prepared as described in Sections 3, 4 and run the following CMake commands:
 
