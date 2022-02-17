@@ -23,27 +23,37 @@ First, build the LLVM headers and libraries and the clang compiler on your syste
 ===[Recommended] Building LLVM using alloy.py script===
 
 * You need to set <code>LLVM_HOME</code> environment variable to the directory where your LLVM build will reside. It's also recommended to set <code>ISPC_HOME</code> environment variable to the path of ispc repository (i.e. where alloy.py is), but it's optional.
-* Run the script: <code>alloy.py -b --version=12.0</code>. It will take about an hour on an average quad-core laptop. It is hardly recommended to use <code>--selfbuild</code> switch on Linux/Mac OS, it will ensure that both ISPC and LLVM libraries are built with the same compiler. This switch is not supported on Windows at the moment.
+* Run the script: <code>alloy.py -b --version=12.0</code>. Alloy will automatically patch known LLVM problems using patches from <code>$ISPC_HOME/llvm_patches/*</code> if the patch has the name of the current building LLVM version in his name. It will take about an hour on an average quad-core laptop. It is hardly recommended to use <code>--selfbuild</code> switch on Linux/Mac OS, it will ensure that both ISPC and LLVM libraries are built with the same compiler. This switch is not supported on Windows at the moment. Also, you may want to use <code>--debug</code> switch that allows you to build debug version of LLVM 
+
+Alloy will use three folders: <code>$LLVM_HOME/llvm-version</code>, <code>$LLVM_HOME/build-version</code>, and <code>$LLVM_HOME/bin-version</code>. If you want to name the folder yourself you can use --folder= switch, this will result in <code>$LLVM_HOME/bin-your_folder_name</code>, etc. If you already have folder <code>$LLVM_HOME/bin-name</code> alloy will report fatal error, but you can use <code>--force</code> to rebuild LLVM in existing directory.
+
+Logs will be in alloy_results[date] directory.
 
 ===Building LLVM manually===
 * <code>git clone https://github.com/llvm/llvm-project.git llvm-12.0</code>
 * <code>cd llvm-12.0</code>
 * <code>git checkout -b llvmorg-12.0.1 llvmorg-12.0.1</code>
-* Apply all patches using <code>git apply</code> related to the required LLVM version from ```ISPC_HOME/llvm_patches``` <code>ls /ispc/llvm_patches | grep 12_0</code>
+* Apply all patches using <code>git apply</code> related to the required LLVM version from ```$ISPC_HOME/llvm_patches``` <code>ls /ispc/llvm_patches | grep 12_0</code>
 * Create <code>build-12.0</code> and <code>bin-12.0</code> directories next to <code>llvm-12.0</code>.
 
 Configure LLVM build using CMake:
 
 '''On Linux:'''
-* Run <code>cmake</code> from <code>build-12.0</code> directory with the following options: <code>cmake  -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-12.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON   -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON  -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86  -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly  ../llvm-12.0/llvm</code>.
+* Run <code>cmake</code> from <code>build-12.0</code> directory with the following options:
+<pre>cmake  -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-12.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON   -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON  -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86  -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly  ../llvm-12.0/llvm
+</pre>
 
 '''On Mac OS:'''
-* Run <code>cmake</code> from <code>build-12.0</code> directory with the following options: <code>cmake  -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-12.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang;libcxx;libcxxabi" -DLLVM_ENABLE_DUMP=ON   -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON  -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86  -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly  ../llvm-12.0/llvm</code>.
+* Run <code>cmake</code> from <code>build-12.0</code> directory with the following options: 
+<pre>cmake  -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-12.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang;libcxx;libcxxabi" -DLLVM_ENABLE_DUMP=ON   -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON  -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86  -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly  ../llvm-12.0/llvm
+</pre>.
 
 Run <code>make</code>, and then <code>make install</code>. You may want to speed up your build with <code>-jN</code> switch, where N is the number of parallel jobs to run.
 
 '''On Windows:'''
-* Run <code>cmake</code> from <code>build-12.0</code> directory with the following options: <code>cmake -G "Visual Studio 16" -Thost=x64 -DLLVM_LIT_TOOLS_DIR=/absolute/path/to/GnuWin32/bin -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-12.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86 -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly ../llvm-12.0/llvm</code>.
+* Run <code>cmake</code> from <code>build-12.0</code> directory with the following options:
+<pre>cmake -G "Visual Studio 16" -Thost=x64 -DLLVM_LIT_TOOLS_DIR=/absolute/path/to/GnuWin32/bin -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-12.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86 -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly ../llvm-12.0/llvm
+</pre>.
 * Open the <code>LLVM.sln</code> file in the LLVM directory.  Select the <code>Release</code> configuration, `x64` platform.
 * Right-click on <code>ALL_BUILD</code> in the Solution Explorer, and choose <code>Build</code>. 
 * Right-click on <code>INSTALL</code> in the Solution Explorer, and choose <code>Build</code>. This copies the appropriate files into the install directory.
@@ -113,10 +123,14 @@ Now you're ready to build ISPC with Xe support:
 
 On Linux:
 
-* <code>cmake .. -DXE_ENABLED=ON -DXE_DEPS_DIR=$XE_DEPS -DLEVEL_ZERO_ROOT=$L0_ROOT_DIR -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder && make install</code>
+* <pre>
+cmake .. -DXE_ENABLED=ON -DXE_DEPS_DIR=$XE_DEPS -DLEVEL_ZERO_ROOT=$L0_ROOT_DIR -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder && make install
+</pre>
 
 On Windows:
-* <code>cmake -G "Visual Studio 16" -Thost=x64 -DXE_ENABLED=ON -DXE_DEPS_DIR=%XE_DEPS% -DLEVEL_ZERO_ROOT=%L0_ROOT_DIR% -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder</code>
+* <pre>
+cmake -G "Visual Studio 16" -Thost=x64 -DXE_ENABLED=ON -DXE_DEPS_DIR=%XE_DEPS% -DLEVEL_ZERO_ROOT=%L0_ROOT_DIR% -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder
+</pre>
 * Open Visual Studio and build the solution as described in [[ISPC-Development-Guide#21-building-ispc-for-cpu-development|2.1]]
 
 ===2.4 Building ISPC package with cross-compilation and Xe support===
@@ -124,9 +138,86 @@ On Windows:
 If you want to build a complete ISPC package with cross-compilation and Xe support, you need to have all dependencies prepared as described in sections 	 [[ISPC-Development-Guide#22-building-ispc-with-cross-os-compilation-support|2.2]] and [[ISPC-Development-Guide#2.3 Building ISPC with Xe support|2.3]], and run the following CMake commands:
 
 On Linux:
-* <code>cmake .. -DISPC_PREPARE_PACKAGE=ON -DISPC_CROSS=ON -DXE_ENABLED=ON -DXE_DEPS_DIR=$XE_DEPS -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder && make -j8 package</code>
+* <pre>
+cmake .. -DISPC_PREPARE_PACKAGE=ON -DISPC_CROSS=ON -DXE_ENABLED=ON -DXE_DEPS_DIR=$XE_DEPS -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder && make -j8 package
+</pre>
 
 On Windows:
-* <code>cmake -G "Visual Studio 16" -Thost=x64 -DXE_ENABLED=ON -DXE_DEPS_DIR=%XE_DEPS% -DLEVEL_ZERO_ROOT=%L0_ROOT_DIR% -DISPC_CROSS=ON -DISPC_GNUWIN32_PATH=DISPC_GNUWIN32_PATH=/absolute/path/to/GnuWin32/bin -DISPC_PREPARE_PACKAGE=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder</code>
+* <pre>
+cmake -G "Visual Studio 16" -Thost=x64 -DXE_ENABLED=ON -DXE_DEPS_DIR=%XE_DEPS% -DLEVEL_ZERO_ROOT=%L0_ROOT_DIR% -DISPC_CROSS=ON -DISPC_GNUWIN32_PATH=DISPC_GNUWIN32_PATH=/absolute/path/to/GnuWin32/bin -DISPC_PREPARE_PACKAGE=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder
+</pre>
 * Open <code>ispc.sln</code> from the build directory. Select the <code>Release</code> configuration and <code>x64</code> platform and then build the solution
 * Right-click on <code>PACKAGE</code> in the Solution Explorer, and choose <code>Build</code>. This copies the appropriate files into the install directory.
+
+=Test system files overview=
+==Test system structure==
+The system consists of three main scripts:
+*	'''alloy.py''' - the main part of test system. This script executes other scripts and gathers their results.
+*	'''run_tests.py''' - stability part of test system. The script reports the names of failing tests for a given target.
+*	'''perf.py''' - performance part of test system. The script runs performance tests for CPU targets and reports out results for a given compiler. 
+Also system has some additional files:
+*	'''fail_db.txt''' - file with list of known fails.
+*	'''test_static.cpp''' - C++ file, which executes ISPC functions in stability testing for CPU targets.
+*	'''test_static_l0.cpp''' - C++ file, which executes ISPC functions in stability testing for Xe targets.
+*	'''perf.ini''' - configuration file for performance testing.
+*	'''common.py''' - file with common functions of test system.
+*	'''check_env.py''' - script which reports which tools, SDE and compilers are in your PATHs and other relevant environment variables
+Tests are in three directories:
+*	'''examples''' - performance tests. Each test in its folder
+*	'''tests''' - stability tests. Executes through test_static.cpp/test_static_l0.cpp
+*	'''tests_errors''' - negative stability tests (which should report an error).
+*	'''tests/lit-tests''' - LLVM LIT regression tests
+
+===If you want to validate performance (applied to CPU only)===
+	If you want to validate how your changes influence ISPC performance you should use perf.py or alloy -r --only=performance. Note that you must set LLVM_HOME and ISPC_HOME for alloy.py
+
+	If you want to measure performance of your changes use perf.py. Perf.py will build and run all tests listed in perf.ini from “examples” directory and report performance numbers. If you want to compare performance of two ISPC compilers you should use perf.py --ref=reference_compiler. This will generate a comparison report between two compiler versions.
+
+	If you want to compare two branches of ISPC (For example branch with your changes and master) you should use alloy -r --only=performance. This will build newest (3.3) LLVM if needed (Note that LLVM will be built silently. If you want selfbuild or source from tar you should use alloy -b first), build your ISPC compiler, switched to “master” branch, build reference compiler and then execute perf.py. Logs will be in alloy_results[date] directory. Option --compare-with=name_of_chekout_or_branch will change reference branch.
+
+	If you get suspicious results of runs you can increase the number of runs using -nX ( the switch is available in both alloy.py and perf.py).
+
+====Main usage of perf.py to measure performance====
+*	'''perf.py''' 			will run each test from perf.ini three times and prints results
+*	'''perf.py -n10''' 		will run each test ten times. Use if results have big difference.
+*	'''perf.py -o to_excel.txt''' will write output file in machine-readable format.
+*       '''perf.py --ref=ispc_ref'''	will compare current ISPC with other ISPC called ispc_ref.
+*       To skip tests – comment them in perf.ini
+	
+====Main usage of alloy.py to compare performance====
+*	'''alloy.py -r --only=performance'''		will build test and ref compilers and run perf.py
+*	'''alloy.py -r --only=performance -n10'''	will run each test ten times
+*	'''alloy.py -r --only=performance --notify=mail@mail.com''' will send results to your e-mail
+*	'''alloy.py -r --only=performance --compare-with=”old_version”''' will compare to ISPC from “old_version” branch
+
+===If you want to validate stability===
+If you want to check stability of ISPC compiler after your changes you should use run_tests.py or alloy.py -r --only=stability. Note that you must set LLVM_HOME and ISPC_HOME for alloy.py
+
+Run_tests.py will execute all tests from “tests” and “tests_errors” directories for a given target, arch and opt_level. Then it will report which failed tests (runfail or compfail). Also run_tests.py will check fail_db.txt file with known fails and will report if the fails are new or known.
+
+If you want to have more general view you should use alloy.py -r --only=stability. This will run run_tests.py for all/selected supported targets, archs, opt_levels and LLVM versions (Note that generic targets will run only with x86-64 arch, this is by design). Then you will have full report about fails, new_fails, passes and new_passes. If you don’t have appropriate LLVM version alloy will silently download and build it. You can select combinations for your test runs by using option --only=”” and select targets by using --only-targets=””. Note that alloy will automatically detect targets of your system and SDE (if you set SDE_HOME environment variable).
+
+If you want to change fail_db.txt file by adding or deleting fails of current run you should use option --update-errors=F (update fails) or --update-errors=FP (update fails and passes) both in alloy.py and run_tests.py.
+
+====Main usage of run_tests.py to understand stability====
+*	'''run_tests.py''' 		will run all tests and report about fails, passes, new fails, new passes
+*	'''run_tests.py --target= avx1-i32x16 --arch=x86 --no-opt''' will run all tests with selected target, arch and opt level
+*	'''run_tests.py --target=avx2-i32x16 --wrap-exe=”sde -hsw -- ”''' will run target through sde
+*       '''run_tests.py --verify'''	will verify file fail_db.txt
+*	To add skip rules – add STRING to .ispc file of test: STRING: “//  rule: [skip, run] on” + [arch=archname, OS=osname]*
+
+====Main usage of alloy.py to validate stability====
+*       '''alloy.py -r --only=stability'''	will run tests with (all targets); -O2; (x86, x86-64); (LLVM 3.3, trunk). Each with each.
+*	'''alloy.py -r --only=stability --notify=mail@mail.com''' will send results to your e-mail
+*	'''alloy.py -r --only=stability --update-errors=F''' will add new fails to fail_db.txt
+
+==Conclusion==
+	You can run alloy -r and alloy will do both stability and performance runs. So, if you want to validate your changes, typically you should run alloy -r. It will build all required LLVM and ISPC and test it. Note that you should have appropriate values of your environment variables for it. You can check your variables with check_env.py. You can have no ISPC and SDE in your PATH (but then you should use  ISPC_HOME and SDE_HOME instead), but you must have one of C/C++ compilers in your PATH.
+
+Note that alloy.py currently doesn’t work on Windows, we are working on it.
+
+==Tips for running tests on Windows==
+When running on Windows, failing tests may cause a dialog window suggesting to find a solution on the web or debug a problem. This may be annoying. To turn it off, you need to do two things:
+* Turn debugging off by adding registry DWORD key "DontShowUI" equal to 1 in "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting". More info is here:
+ http://itgeorge.net/disabling-has-stopped-working-dialogs/
+* Turn problem reporting off. Start->Search for "Choose how to report problems"->Choose "Never check for solutions (not recommended)".
