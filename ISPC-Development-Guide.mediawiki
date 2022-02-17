@@ -1,4 +1,4 @@
-=Building ISPC=
+=Build system=
 
 You may follow the steps below or use [https://github.com/ispc/ispc/tree/main/docker docker files] (available for Linux only) as a reference on how to build LLVM and ISPC.
 
@@ -149,7 +149,7 @@ cmake -G "Visual Studio 16" -Thost=x64 -DXE_ENABLED=ON -DXE_DEPS_DIR=%XE_DEPS% -
 * Open <code>ispc.sln</code> from the build directory. Select the <code>Release</code> configuration and <code>x64</code> platform and then build the solution
 * Right-click on <code>PACKAGE</code> in the Solution Explorer, and choose <code>Build</code>. This copies the appropriate files into the install directory.
 
-=Test system files overview=
+=Test system=
 ==Test system structure==
 The system consists of three main scripts:
 *	'''alloy.py''' - the main part of test system. This script executes other scripts and gathers their results.
@@ -168,12 +168,112 @@ Tests are in three directories:
 *	'''tests_errors''' - negative stability tests (which should report an error).
 *	'''tests/lit-tests''' - LLVM LIT regression tests
 
+===If you want to validate stability===
+If you want to check stability of ISPC compiler after your changes you should use run_tests.py or alloy.py -r --only=stability. Note that you must set LLVM_HOME and ISPC_HOME for alloy.py
+
+Run_tests.py will execute all tests from “tests” and “tests_errors” directories for a given target, arch and opt_level. Then it will report which failed tests (runfail or compfail). Also run_tests.py will check fail_db.txt file with known fails and will report if the fails are new or known.
+
+If you want to have more general view you should use <code>alloy.py -r --only=stability</code>. This will run run_tests.py for all/selected supported targets, archs, opt_levels and LLVM versions (Note that generic targets will run only with x86-64 arch, this is by design). Then you will have full report about fails, new_fails, passes and new_passes. If you don’t have appropriate LLVM version alloy will silently download and build it. You can select combinations for your test runs by using option --only=”” and select targets by using --only-targets=””. Note that alloy will automatically detect targets of your system and SDE (if you set SDE_HOME environment variable).
+
+If you want to change fail_db.txt file by adding or deleting fails of current run you should use option --update-errors=F (update fails) or --update-errors=FP (update fails and passes) both in alloy.py and run_tests.py.
+
+====Test System Design====
+
+Each test is in a self-contained ispc source file; it must define three functions:
+* width(), which returns the number of result values that the test computes, this is almost always programCount.
+* result(uniform float<nowiki>[]</nowiki>), which returns the result that the test function should return
+* A test function, named one of f_v, f_f, f_fu, f_di, f_du, or f_duf.  These various names encode the signature of the test function.
+
+The test script compiles each test function to LLVM bitcode and runs <tt>ispc_test</tt> with the name of the bitcode file.  <tt>ispc_test</tt> uses LLVM JIT compiler to compile executable code for the test and then runs the three functions above, passing the test function particular values of particular types based on its signature.  It then checks to make sure that the values returned from the call to result() match the values returned from the call to the test function; if they don't the differing values are printed along with an error message.
+
+To make this concrete, here is a example of a test (a cleaned-up version of <tt>tests/bool-float-typeconv.ipsc</tt>).  It does a quick sanity check of bool to float type conversion.
+
+<pre>
+    export uniform int width() { return programCount; }
+    
+    export void f_f(uniform float RET[], uniform float aUniform[]) {
+        float a = aUniform[programIndex];
+        RET[programIndex] = a < 3.;
+    }
+    
+    export void result(uniform float RET[]) { 
+        RET[programIndex] = 0; RET[0] = RET[1] = 1; 
+    }
+</pre>
+
+First, notice that the test function defined here is f_f.  In addition to the array in which to store the result values computed by the function, the RET parameter, functions with the name f_f are also passed an array of floats, with values <nowiki>{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}</nowiki>.  The test function converts this to a varying value <tt>a</tt> by directly indexing into this array with programIndex, giving <tt>a</tt> the value one in the first program instance and so forth.  By inspection, we can see that the boolean test in the last line of f_f should evaluate to true for the first two program instances running, and false for all of the rest, and that the conversion of those bools to floats should put 1 in the first two program instances result values and zero in the rest.  These, in turn, are the values that result() reports are expected.
+
+Here are the types and values passed as parameters by <tt>ispc_test</tt> for functions with the various signatures listed above:
+
+<pre>
+    export void f_v(uniform float RET[]);  // i.e. no parameters passed other than the output array
+
+    // a[] = { 1, 2, 3, ... };
+    export void f_f(uniform float RET[], uniform float a[]);
+
+    // a[] = { 1, 2, 3, ... };
+    // b = 5;
+    export void f_fu(uniform float RET[], uniform float a[], float b);
+
+    // a[] = { 1, 2, 3, ... };
+    // b[] = { 2, 4, 6, ... };
+    export void f_fi(uniform float RET[], uniform float a[], int b[]);
+
+    // a[] = { 1, 2, 3, ... };
+    // b[] = { 5, 6, 7, ... };
+    export void f_di(uniform float RET[], uniform double a[], int b[]);
+
+    // a[] = { 1, 2, 3, ... };
+    // b = 5;
+    export void f_du(uniform float RET[], uniform double a[], double b);
+
+    // a[] = { 1, 2, 3, ... };
+    // b = 5;
+    export void f_duf(uniform float RET[], uniform double a[], float b);
+</pre>
+
+====Writing New Tests====
+
+New functionality should have targeted tests that exercise the set of features that the functionality introduces.  If the functionality is in any way dependent on the mask, it's important to exercise a few cases like 'mask all on', 'mask all off', and 'mixed mask'.
+
+====Main usage of run_tests.py to understand stability====
+To run the tests, run the <tt>run_tests.py</tt> python script in the top-level ispc source directory. 
+
+If successful, the test script will print output like:
+
+<pre>
+% ./run_tests.py
+Found 4 CPUs. Running 630 tests.
+Done 630 / 630 [failing_tests/scatter-vector.ispc]                              
+%
+</pre>
+
+If some tests fail, the test system will generate additional output indicating which test failed and how it failed.  The exit code is equal to the number of tests that failed.  Thus, if all pass, it generates a regular exit code of 0.
+
+Useful commands:
+*	'''run_tests.py''' 		will run all tests and report about fails, passes, new fails, new passes
+*	'''run_tests.py --target= avx1-i32x16 --arch=x86 --no-opt''' will run all tests with selected target, arch and opt level
+*	'''run_tests.py --target=avx2-i32x16 --wrap-exe=”sde -hsw -- ”''' will run target through sde
+*       '''run_tests.py --verify'''	will verify file fail_db.txt
+*	To add skip rules – add STRING to .ispc file of test: STRING: “//  rule: [skip, run] on” + [arch=archname, OS=osname]*
+
+====Main usage of alloy.py to validate stability====
+*       '''alloy.py -r --only=stability'''	will run tests with (all targets); -O2; (x86, x86-64); (LLVM 3.3, trunk). Each with each.
+*	'''alloy.py -r --only=stability --notify=mail@mail.com''' will send results to your e-mail
+*	'''alloy.py -r --only=stability --update-errors=F''' will add new fails to fail_db.txt
+
+====Tips for running tests on Windows====
+When running on Windows, failing tests may cause a dialog window suggesting to find a solution on the web or debug a problem. This may be annoying. To turn it off, you need to do two things:
+* Turn debugging off by adding registry DWORD key "DontShowUI" equal to 1 in "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting". More info is here:
+ http://itgeorge.net/disabling-has-stopped-working-dialogs/
+* Turn problem reporting off. Start->Search for "Choose how to report problems"->Choose "Never check for solutions (not recommended)".
+
 ===If you want to validate performance (applied to CPU only)===
 	If you want to validate how your changes influence ISPC performance you should use perf.py or alloy -r --only=performance. Note that you must set LLVM_HOME and ISPC_HOME for alloy.py
 
 	If you want to measure performance of your changes use perf.py. Perf.py will build and run all tests listed in perf.ini from “examples” directory and report performance numbers. If you want to compare performance of two ISPC compilers you should use perf.py --ref=reference_compiler. This will generate a comparison report between two compiler versions.
 
-	If you want to compare two branches of ISPC (For example branch with your changes and master) you should use alloy -r --only=performance. This will build newest (3.3) LLVM if needed (Note that LLVM will be built silently. If you want selfbuild or source from tar you should use alloy -b first), build your ISPC compiler, switched to “master” branch, build reference compiler and then execute perf.py. Logs will be in alloy_results[date] directory. Option --compare-with=name_of_chekout_or_branch will change reference branch.
+	If you want to compare two branches of ISPC (For example branch with your changes and master) you should use alloy -r --only=performance. This will build the newest LLVM if needed (Note that LLVM will be built silently. If you want selfbuild or source from tar you should use alloy -b first), build your ISPC compiler, switched to “master” branch, build reference compiler and then execute perf.py. Logs will be in alloy_results[date] directory. Option --compare-with=name_of_chekout_or_branch will change reference branch.
 
 	If you get suspicious results of runs you can increase the number of runs using -nX ( the switch is available in both alloy.py and perf.py).
 
@@ -190,34 +290,5 @@ Tests are in three directories:
 *	'''alloy.py -r --only=performance --notify=mail@mail.com''' will send results to your e-mail
 *	'''alloy.py -r --only=performance --compare-with=”old_version”''' will compare to ISPC from “old_version” branch
 
-===If you want to validate stability===
-If you want to check stability of ISPC compiler after your changes you should use run_tests.py or alloy.py -r --only=stability. Note that you must set LLVM_HOME and ISPC_HOME for alloy.py
-
-Run_tests.py will execute all tests from “tests” and “tests_errors” directories for a given target, arch and opt_level. Then it will report which failed tests (runfail or compfail). Also run_tests.py will check fail_db.txt file with known fails and will report if the fails are new or known.
-
-If you want to have more general view you should use alloy.py -r --only=stability. This will run run_tests.py for all/selected supported targets, archs, opt_levels and LLVM versions (Note that generic targets will run only with x86-64 arch, this is by design). Then you will have full report about fails, new_fails, passes and new_passes. If you don’t have appropriate LLVM version alloy will silently download and build it. You can select combinations for your test runs by using option --only=”” and select targets by using --only-targets=””. Note that alloy will automatically detect targets of your system and SDE (if you set SDE_HOME environment variable).
-
-If you want to change fail_db.txt file by adding or deleting fails of current run you should use option --update-errors=F (update fails) or --update-errors=FP (update fails and passes) both in alloy.py and run_tests.py.
-
-====Main usage of run_tests.py to understand stability====
-*	'''run_tests.py''' 		will run all tests and report about fails, passes, new fails, new passes
-*	'''run_tests.py --target= avx1-i32x16 --arch=x86 --no-opt''' will run all tests with selected target, arch and opt level
-*	'''run_tests.py --target=avx2-i32x16 --wrap-exe=”sde -hsw -- ”''' will run target through sde
-*       '''run_tests.py --verify'''	will verify file fail_db.txt
-*	To add skip rules – add STRING to .ispc file of test: STRING: “//  rule: [skip, run] on” + [arch=archname, OS=osname]*
-
-====Main usage of alloy.py to validate stability====
-*       '''alloy.py -r --only=stability'''	will run tests with (all targets); -O2; (x86, x86-64); (LLVM 3.3, trunk). Each with each.
-*	'''alloy.py -r --only=stability --notify=mail@mail.com''' will send results to your e-mail
-*	'''alloy.py -r --only=stability --update-errors=F''' will add new fails to fail_db.txt
-
 ==Conclusion==
 	You can run alloy -r and alloy will do both stability and performance runs. So, if you want to validate your changes, typically you should run alloy -r. It will build all required LLVM and ISPC and test it. Note that you should have appropriate values of your environment variables for it. You can check your variables with check_env.py. You can have no ISPC and SDE in your PATH (but then you should use  ISPC_HOME and SDE_HOME instead), but you must have one of C/C++ compilers in your PATH.
-
-Note that alloy.py currently doesn’t work on Windows, we are working on it.
-
-==Tips for running tests on Windows==
-When running on Windows, failing tests may cause a dialog window suggesting to find a solution on the web or debug a problem. This may be annoying. To turn it off, you need to do two things:
-* Turn debugging off by adding registry DWORD key "DontShowUI" equal to 1 in "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting". More info is here:
- http://itgeorge.net/disabling-has-stopped-working-dialogs/
-* Turn problem reporting off. Start->Search for "Choose how to report problems"->Choose "Never check for solutions (not recommended)".
