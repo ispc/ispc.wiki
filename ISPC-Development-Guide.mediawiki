@@ -1,0 +1,132 @@
+=Building ISPC=
+
+You may follow the steps below or use [https://github.com/ispc/ispc/tree/main/docker docker files] (available for Linux only) as a reference on how to build LLVM and ISPC.
+
+==Prerequisites==
+* '''CMake 3.14''' or later - use your package manager to install or to go http://www.cmake.org/cmake/resources/software.html
+* '''Python 3.6''' or later - use your package manager to install or to go http://www.python.org/download/
+* '''Bison 3.0''' or later - use your package manager to install. Note that the default version that comes with '''macOS''' is too old (2.3), using '''HomeBrew''' to get a newer one is recommended.``
+* '''Flex 2.6''' or later - use your package manager to install.
+* '''m4 1.4''' or later - use your package manager to install.
+* '''git''' client to check out LLVM and ISPC sources accordingly. Make sure that '''git''' has access to the Internet, i.e. all proxy settings are in place.
+
+Additionally, on Windows you need:
+* '''Visual Studio 2019/Visual Studio 2019 Build Tools''' or later
+* '''GnuWin32''' - [[http://gnuwin32.sourceforge.net/]]
+On Windows, '''Cygwin''' package manager is recommended, but other ways to install required dependencies should be ok.
+
+==1. Building LLVM==
+First, build the LLVM headers and libraries and the clang compiler on your system. '''''For successful ISPC build LLVM must be built with proper flags'''''. The recommended way to build LLVM is to use '''alloy.py''' script from ispc repo. It passes all required flags depending on LLVM version and applies required patches. An alternative is to build it manually.
+
+''Note: all examples below are using LLVM 12.0 version but you can use any supported LLVM version.''
+
+===[Recommended] Building LLVM using alloy.py script===
+
+* You need to set <code>LLVM_HOME</code> environment variable to the directory where your LLVM build will reside. It's also recommended to set <code>ISPC_HOME</code> environment variable to the path of ispc repository (i.e. where alloy.py is), but it's optional.
+* Run the script: <code>alloy.py -b --version=12.0</code>. It will take about an hour on an average quad-core laptop. It is hardly recommended to use <code>--selfbuild</code> switch on Linux/Mac OS, it will ensure that both ISPC and LLVM libraries are built with the same compiler. This switch is not supported on Windows at the moment.
+
+===Building LLVM manually===
+* <code>git clone https://github.com/llvm/llvm-project.git llvm-12.0</code>
+* <code>cd llvm-12.0</code>
+* <code>git checkout -b llvmorg-12.0.1 llvmorg-12.0.1</code>
+* Apply all patches using <code>git apply</code> related to the required LLVM version from ```ISPC_HOME/llvm_patches``` <code>ls /ispc/llvm_patches | grep 12_0</code>
+* Create <code>build-12.0</code> and <code>bin-12.0</code> directories next to <code>llvm-12.0</code>.
+
+Configure LLVM build using CMake:
+
+'''On Linux:'''
+* Run <code>cmake</code> from <code>build-12.0</code> directory with the following options: <code>cmake  -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-12.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON   -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON  -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86  -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly  ../llvm-12.0/llvm</code>.
+
+'''On Mac OS:'''
+* Run <code>cmake</code> from <code>build-12.0</code> directory with the following options: <code>cmake  -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-12.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang;libcxx;libcxxabi" -DLLVM_ENABLE_DUMP=ON   -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON  -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86  -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly  ../llvm-12.0/llvm</code>.
+
+Run <code>make</code>, and then <code>make install</code>. You may want to speed up your build with <code>-jN</code> switch, where N is the number of parallel jobs to run.
+
+'''On Windows:'''
+* Run <code>cmake</code> from <code>build-12.0</code> directory with the following options: <code>cmake -G "Visual Studio 16" -Thost=x64 -DLLVM_LIT_TOOLS_DIR=/absolute/path/to/GnuWin32/bin -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-12.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86 -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly ../llvm-12.0/llvm</code>.
+* Open the <code>LLVM.sln</code> file in the LLVM directory.  Select the <code>Release</code> configuration, `x64` platform.
+* Right-click on <code>ALL_BUILD</code> in the Solution Explorer, and choose <code>Build</code>. 
+* Right-click on <code>INSTALL</code> in the Solution Explorer, and choose <code>Build</code>. This copies the appropriate files into the install directory.
+
+Once LLVM is installed, make sure that the <code>bin</code> directory it installs its binaries into is in your <code>PATH</code>.  (In particular, the tools <code>llvm-config</code> and <code>clang</code> must be available to build ISPC.
+
+==2. Building ISPC==
+
+===2.1 Building ISPC for CPU development===
+You're now ready to build ISPC:
+
+* Create a build directory <code>mkdir build</code> in ISPC root folder.
+
+'''On Linux/Mac OS:'''
+* Run CMake from build directory with the following options: <code>cmake -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder path/to/ispc/source/root </code>
+* Run <code>make</code>, and then <code>make install</code>. You may want to speed up your build with -jN switch, where N is a number of parallel jobs to run.
+
+'''Known issues and workarounds:'''
+* If you are building on RHEL 6.x or CentOS 6.x, and are seeing <code>/usr/bin/ld: cannot find -lpthread</code> during link of ispc, you will need to install the <code>glibc-static</code> package.
+* If you are building on RHEL 6.x or CentOS 6.x, and are seeing <code>/usr/bin/ld: cannot find -lstdc++</<code> during link of ispc, you will need to install the <code>libstdc++-static</code> package.
+* If you run into the following error: <code>/usr/include/gnu/stubs.h:7:11: fatal error: 'gnu/stubs-32.h' file not found</code> you will need to install the 32-bit version of the glibc-devel package as explained at http://stackoverflow.com/questions/7412548/gnu-stubs-32-h-no-such-file-or-directory.
+* The static repository may need to be explicitly enabled. For example on RHEL 6.x, edit <code>/etc/yum.repos.d/redhat.repo</code> and set <code>enabled = 1</code> in the <code>rhel-6-workstation-optional-rpms</code> section.
+
+'''On Windows:'''
+* Run cmake from build directory with the following options: <code>cmake -G "Visual Studio 16" -Thost=x64 -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder path/to/ispc/source/root </code>
+* Open <code>ispc.sln</code> from the build directory. Select the <code>Release</code> configuration and <code>x64</code> platform and then build the solution
+* Right-click on <code>INSTALL</code> in the Solution Explorer, and choose <code>Build</code>. This copies the appropriate files into the install directory.
+
+Add <code>/absolute/path/to/ispc/install/folder/bin</code> to your <code>PATH</code> and you're ready to go!
+
+''A note regarding versions of LLVM: LLVM 10.0 and later are supported. ISPC usually can be built with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT. It is currently recommended that you build with LLVM 12.0 unless you have a specific reason for using any other LLVM branch.''
+
+'''ISPC-specific variables'''
+* '''ARM_ENABLED''' - build ISPC with ARM support
+* '''ISPC_INCLUDE_EXAMPLES''' - generate build targets for the ISPC examples
+* '''ISPC_INCLUDE_TESTS''' - generate build targets for the ISPC tests
+* '''ISPC_INCLUDE_UTILS''' - generate build targets for the utils
+* '''ISPC_PREPARE_PACKAGE''' - generate build targets for ISPC package. It also disables generation of build targets for examples and sets static linking for Linux packages.
+* '''ISPC_NO_DUMPS''' - turn off functionality, which requires LLVM dump() functions
+
+You can specify path to required tools using the following variables:
+* '''BISON_EXECUTABLE''' - absolute path to Bison executable
+* '''FLEX_EXECUTABLE''' - absolute path to Flex executable
+* '''M4_EXECUTABLE''' - absolute path to m4 executable
+
+===2.2 Building ISPC with cross-OS compilation support===
+You can build ISPC with cross-OS compilation support by passing <code>-DISPC_CROSS=ON</code> on '''Linux/macOS''' and <code>-DISPC_CROSS=ON -DISPC_GNUWIN32_PATH=/absolute/path/to/GnuWin32/bin</code> on '''Windows''' to CMake command described in [[2.1 Building ISPC for CPU development]]. Depending on your host system ISPC may be built for Windows, Linux, FreeBSD, macOS, Android, iOS, and PS targets. You can disable any target system by passing <code>-DISPC_[WINDOWS|LINUX|FREEBSD|MACOS|ANDROID|IOS|PS]_TARGET=OFF</code> to CMake.
+By default the following combinations are supported:
+* Windows host - Windows, Linux, FreeBSD, Android, PS targets
+* Linux host - Linux, FreeBSD, Android targets
+* macOS host - macOS, Android, Linux, iOS targets
+
+Depending on which target OSes are selected you will be asked to provide additional paths:
+* '''ISPC_GNUWIN32_PATH''' - path to the root of [GnuWin32](http://gnuwin32.sourceforge.net/)
+* '''ISPC_MACOS_SDK_PATH''' - path to the root of Mac OS SDK (is available on macOS systems)
+* '''ISPC_ANDROID_NDK_PATH''' - path to the root of [Android NDK](https://developer.android.com/ndk) 
+* '''ISPC_IOS_SDK_PATH''' - path to the root of iOS SDK (is available on macOS systems)
+
+===2.3 Building ISPC with Xe support===
+Xe-enabled build is supported on Windows and Linux, and it has three additional dependencies:
+* [https://github.com/KhronosGroup/SPIRV-LLVM-Translator KhronosGroup/SPIRV-LLVM-Translator]
+* [https://github.com/intel/vc-intrinsics intel/vc-intrinsics]
+* [https://github.com/oneapi-src/level-zero oneapi-src/level-zero]
+Please use exact commits SHA as used in [https://github.com/ispc/ispc/blob/main/docker/centos/7/xpu_ispc_build/Dockerfile Dockerfile] and the same LLVM as you plan to build ISPC.
+CMake commands used in [https://github.com/ispc/ispc/blob/main/docker/centos/7/xpu_ispc_build/Dockerfile Dockerfile]are applicable for both Windows and Linux. Install build artifacts from SPIRV-LLVM-Translator and vc-intrinsics to one folder (<code>XE_DEPS_DIR</code>) and artifacts from level-zero build to another folder (<code>L0_ROOT_DIR</code>).
+Now you're ready to build ISPC with Xe support:
+
+On Linux:
+
+* <code>cmake .. -DXE_ENABLED=ON -DXE_DEPS_DIR=$XE_DEPS -DLEVEL_ZERO_ROOT=$L0_ROOT_DIR -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder && make install</code>
+
+On Windows:
+* <code>cmake -G "Visual Studio 16" -Thost=x64 -DXE_ENABLED=ON -DXE_DEPS_DIR=%XE_DEPS% -DLEVEL_ZERO_ROOT=%L0_ROOT_DIR% -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder</code>
+* Open Visual Studio and build the solution as described in [[2.1 Building ISPC for CPU development]]
+
+===2.4 Building ISPC package with cross-compilation and Xe support===
+
+If you want to build a complete ISPC package with cross-compilation and Xe support, you need to have all dependencies prepared as described in Sections 3, 4 and run the following CMake commands:
+
+On Linux:
+* <code>cmake .. -DISPC_PREPARE_PACKAGE=ON -DISPC_CROSS=ON -DXE_ENABLED=ON -DXE_DEPS_DIR=$XE_DEPS -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder && make -j8 package</code>
+
+On Windows:
+* <code>cmake -G "Visual Studio 16" -Thost=x64 -DXE_ENABLED=ON -DXE_DEPS_DIR=%XE_DEPS% -DLEVEL_ZERO_ROOT=%L0_ROOT_DIR% -DISPC_CROSS=ON -DISPC_GNUWIN32_PATH=DISPC_GNUWIN32_PATH=/absolute/path/to/GnuWin32/bin -DISPC_PREPARE_PACKAGE=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder</code>
+* Open <code>ispc.sln</code> from the build directory. Select the <code>Release</code> configuration and <code>x64</code> platform and then build the solution
+* Right-click on <code>PACKAGE</code> in the Solution Explorer, and choose <code>Build</code>. This copies the appropriate files into the install directory.
