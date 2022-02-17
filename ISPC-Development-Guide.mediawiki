@@ -146,7 +146,7 @@ On Windows:
 * <pre>
 cmake -G "Visual Studio 16" -Thost=x64 -DXE_ENABLED=ON -DXE_DEPS_DIR=%XE_DEPS% -DLEVEL_ZERO_ROOT=%L0_ROOT_DIR% -DISPC_CROSS=ON -DISPC_GNUWIN32_PATH=DISPC_GNUWIN32_PATH=/absolute/path/to/GnuWin32/bin -DISPC_PREPARE_PACKAGE=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder
 </pre>
-* Open <code>ispc.sln</code> from the build directory. Select the <code>Release</code> configuration and <code>x64</code> platform and then build the solution
+* Open <code>ispc.sln</code> from the build directory. Select the <code>Release</code> configuration and <code>x64</code> platform and then build the solution.
 * Right-click on <code>PACKAGE</code> in the Solution Explorer, and choose <code>Build</code>. This copies the appropriate files into the install directory.
 
 =Test system=
@@ -169,7 +169,7 @@ Tests are in three directories:
 *	'''tests/lit-tests''' - LLVM LIT regression tests
 
 ===If you want to validate stability===
-If you want to check stability of ISPC compiler after your changes you should use run_tests.py or alloy.py -r --only=stability. Note that you must set LLVM_HOME and ISPC_HOME for alloy.py
+If you want to check stability of ISPC compiler after your changes you should use <code>run_tests.py</code> or <code>alloy.py -r --only=stability</code>. Note that you must set LLVM_HOME and ISPC_HOME for alloy.py
 
 Run_tests.py will execute all tests from “tests” and “tests_errors” directories for a given target, arch and opt_level. Then it will report which failed tests (runfail or compfail). Also run_tests.py will check fail_db.txt file with known fails and will report if the fails are new or known.
 
@@ -179,8 +179,7 @@ If you want to change fail_db.txt file by adding or deleting fails of current ru
 
 ====Test System Design====
 
-Each test is in a self-contained ispc source file; it must define three functions:
-* width(), which returns the number of result values that the test computes, this is almost always programCount.
+Each test is in a self-contained ispc source file; it must define two functions:
 * result(uniform float<nowiki>[]</nowiki>), which returns the result that the test function should return
 * A test function, named one of f_v, f_f, f_fu, f_di, f_du, or f_duf.  These various names encode the signature of the test function.
 
@@ -189,21 +188,20 @@ The test script compiles each test function to LLVM bitcode and runs <tt>ispc_te
 To make this concrete, here is a example of a test (a cleaned-up version of <tt>tests/bool-float-typeconv.ipsc</tt>).  It does a quick sanity check of bool to float type conversion.
 
 <pre>
-    export uniform int width() { return programCount; }
-    
-    export void f_f(uniform float RET[], uniform float aUniform[]) {
+    #include "../test_static.isph"
+    task void f_f(uniform float RET[], uniform float aUniform[]) {
         float a = aUniform[programIndex];
         RET[programIndex] = a < 3.;
     }
     
-    export void result(uniform float RET[]) { 
+    task void result(uniform float RET[]) { 
         RET[programIndex] = 0; RET[0] = RET[1] = 1; 
     }
 </pre>
 
-First, notice that the test function defined here is f_f.  In addition to the array in which to store the result values computed by the function, the RET parameter, functions with the name f_f are also passed an array of floats, with values <nowiki>{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}</nowiki>.  The test function converts this to a varying value <tt>a</tt> by directly indexing into this array with programIndex, giving <tt>a</tt> the value one in the first program instance and so forth.  By inspection, we can see that the boolean test in the last line of f_f should evaluate to true for the first two program instances running, and false for all of the rest, and that the conversion of those bools to floats should put 1 in the first two program instances result values and zero in the rest.  These, in turn, are the values that result() reports are expected.
+First, notice that the test function defined here is f_f.  In addition to the array in which to store the result values computed by the function, the RET parameter, functions with the name f_f are also passed an array of floats, with values <nowiki>{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}</nowiki>.  The test function converts this to a varying value <tt>a</tt> by directly indexing into this array with programIndex, giving <tt>a</tt> the value one in the first program instance and so forth. By inspection, we can see that the boolean test in the last line of f_f should evaluate to true for the first two program instances running, and false for all of the rest, and that the conversion of those bools to floats should put 1 in the first two program instances result values and zero in the rest.  These, in turn, are the values that result() reports are expected.
 
-Here are the types and values passed as parameters by <tt>ispc_test</tt> for functions with the various signatures listed above:
+Here are the types and values passed as parameters by <code>ispc_test</code> for functions with the various signatures listed above:
 
 <pre>
     export void f_v(uniform float RET[]);  // i.e. no parameters passed other than the output array
@@ -243,12 +241,22 @@ If successful, the test script will print output like:
 
 <pre>
 % ./run_tests.py
-Found 4 CPUs. Running 630 tests.
-Done 630 / 630 [failing_tests/scatter-vector.ispc]                              
+Executed 1517 / 1543 (26 skipped)
+
+PASSRATE (1517/1517) = 100%
+
+1517 / 1543 tests PASSED
+0 / 1543 tests FAILED compilation
+0 / 1543 tests FAILED execution
+26 / 1543 tests SKIPPED
+
+<List of skipped tests>
+
+No new fails                            
 %
 </pre>
 
-If some tests fail, the test system will generate additional output indicating which test failed and how it failed.  The exit code is equal to the number of tests that failed.  Thus, if all pass, it generates a regular exit code of 0.
+If some tests fail, the test system will generate an additional output indicating which test failed and how it failed.  The exit code is equal to the number of tests that failed.  Thus, if all pass, it generates a regular exit code of 0.
 
 Useful commands:
 *	'''run_tests.py''' 		will run all tests and report about fails, passes, new fails, new passes
