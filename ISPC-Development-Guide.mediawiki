@@ -121,7 +121,7 @@ On Windows:
 
 ===2.4 Building ISPC package with cross-compilation and Xe support===
 
-If you want to build a complete ISPC package with cross-compilation and Xe support, you need to have all dependencies prepared as described in sections 	 [[ISPC-Development-Guide#22-building-ispc-with-cross-os-compilation-support|2.2]] and ([[ISPC-Development-Guide#2.3 Building ISPC with Xe support]]|2.3), and run the following CMake commands:
+If you want to build a complete ISPC package with cross-compilation and Xe support, you need to have all dependencies prepared as described in sections 	 [[ISPC-Development-Guide#22-building-ispc-with-cross-os-compilation-support|2.2]] and [[ISPC-Development-Guide#2.3 Building ISPC with Xe support|2.3]], and run the following CMake commands:
 
 On Linux:
 * <code>cmake .. -DISPC_PREPARE_PACKAGE=ON -DISPC_CROSS=ON -DXE_ENABLED=ON -DXE_DEPS_DIR=$XE_DEPS -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder && make -j8 package</code>
