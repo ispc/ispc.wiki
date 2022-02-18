@@ -337,6 +337,3 @@ void foo() {}
 *	'''alloy.py -r --only=performance -n10'''	will run each test ten times
 *	'''alloy.py -r --only=performance --notify=mail@mail.com''' will send results to your e-mail
 *	'''alloy.py -r --only=performance --compare-with=”old_version”''' will compare to ISPC from “old_version” branch
-
-==Conclusion==
-	You can run alloy -r and alloy will do both stability and performance runs. So, if you want to validate your changes, typically you should run alloy -r. It will build all required LLVM and ISPC and test it. Note that you should have appropriate values of your environment variables for it. You can check your variables with check_env.py. You can have no ISPC and SDE in your PATH (but then you should use  ISPC_HOME and SDE_HOME instead), but you must have one of C/C++ compilers in your PATH.
