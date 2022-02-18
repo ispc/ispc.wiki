@@ -159,6 +159,7 @@ Also system has some additional files:
 *	'''fail_db.txt''' - file with list of known fails.
 *	'''test_static.cpp''' - C++ file, which executes ISPC functions in stability testing for CPU targets.
 *	'''test_static_l0.cpp''' - C++ file, which executes ISPC functions in stability testing for Xe targets.
+*       '''test_static.isph''' - ISPC header containing CPU "export" wrappers for "task" functions used in tests.
 *	'''perf.ini''' - configuration file for performance testing.
 *	'''common.py''' - file with common functions of test system.
 *	'''check_env.py''' - script which reports which tools, SDE and compilers are in your PATHs and other relevant environment variables
@@ -183,9 +184,9 @@ Each test is in a self-contained ispc source file; it must define two functions:
 * result(uniform float<nowiki>[]</nowiki>), which returns the result that the test function should return
 * A test function, named one of f_v, f_f, f_fu, f_di, f_du, or f_duf.  These various names encode the signature of the test function.
 
-The test script compiles each test function to LLVM bitcode and runs <tt>ispc_test</tt> with the name of the bitcode file.  <tt>ispc_test</tt> uses LLVM JIT compiler to compile executable code for the test and then runs the three functions above, passing the test function particular values of particular types based on its signature.  It then checks to make sure that the values returned from the call to result() match the values returned from the call to the test function; if they don't the differing values are printed along with an error message.
+The test script compiles each test function to object file for CPU targets or SPIR-V or ZE Binary for Xe targets and then runs the functions above, passing the test function particular values of particular types based on its signature.  It then checks to make sure that the values returned from the call to result() match the values returned from the call to the test function; if they don't the differing values are printed along with an error message.
 
-To make this concrete, here is a example of a test (a cleaned-up version of <tt>tests/bool-float-typeconv.ipsc</tt>).  It does a quick sanity check of bool to float type conversion.
+To make this concrete, here is a example of a test (a cleaned-up version of <tt>tests/bool-float-typeconv.ispc</tt>).  It does a quick sanity check of bool to float type conversion.
 
 <pre>
     #include "../test_static.isph"
@@ -199,36 +200,44 @@ To make this concrete, here is a example of a test (a cleaned-up version of <tt>
     }
 </pre>
 
+The test starts from <code>#include "../test_static.isph"</code>. It contains CPU wrappers for "task" functions used in tests. It is motivated by different entry points of ISPC program on CPU and Xe - on CPU it is an <code>export</code> function, on Xe it is a <code>task</code>. To have unified set of tests for CPU and Xe we wrap them to <code>export</code> functions with a <code>launch task</code> inside. For example, the wrapper for the <code>f_f</code> task will be:
+<pre>
+task void f_f(uniform float res[], uniform float vfloat[]);
+export void f_f_cpu_entry_point(uniform float res[], uniform float vfloat[]) { launch[1] f_f(res, vfloat); }
+</pre>
+Now let's look into ISPC functions themselves.
 First, notice that the test function defined here is f_f.  In addition to the array in which to store the result values computed by the function, the RET parameter, functions with the name f_f are also passed an array of floats, with values <nowiki>{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}</nowiki>.  The test function converts this to a varying value <tt>a</tt> by directly indexing into this array with programIndex, giving <tt>a</tt> the value one in the first program instance and so forth. By inspection, we can see that the boolean test in the last line of f_f should evaluate to true for the first two program instances running, and false for all of the rest, and that the conversion of those bools to floats should put 1 in the first two program instances result values and zero in the rest.  These, in turn, are the values that result() reports are expected.
 
-Here are the types and values passed as parameters by <code>ispc_test</code> for functions with the various signatures listed above:
+Here are the types and values passed as parameters by the test driver for functions with the various signatures listed above:
 
 <pre>
-    export void f_v(uniform float RET[]);  // i.e. no parameters passed other than the output array
+    task void f_v(uniform float RET[]);  // i.e. no parameters passed other than the output array
 
     // a[] = { 1, 2, 3, ... };
-    export void f_f(uniform float RET[], uniform float a[]);
+    task void f_f(uniform float RET[], uniform float a[]);
 
     // a[] = { 1, 2, 3, ... };
     // b = 5;
-    export void f_fu(uniform float RET[], uniform float a[], float b);
+    task void f_fu(uniform float RET[], uniform float a[], float b);
 
     // a[] = { 1, 2, 3, ... };
     // b[] = { 2, 4, 6, ... };
-    export void f_fi(uniform float RET[], uniform float a[], int b[]);
+    task void f_fi(uniform float RET[], uniform float a[], int b[]);
 
     // a[] = { 1, 2, 3, ... };
     // b[] = { 5, 6, 7, ... };
-    export void f_di(uniform float RET[], uniform double a[], int b[]);
+    task void f_di(uniform float RET[], uniform double a[], int b[]);
 
     // a[] = { 1, 2, 3, ... };
     // b = 5;
-    export void f_du(uniform float RET[], uniform double a[], double b);
+    task void f_du(uniform float RET[], uniform double a[], double b);
 
     // a[] = { 1, 2, 3, ... };
     // b = 5;
-    export void f_duf(uniform float RET[], uniform double a[], float b);
+    task void f_duf(uniform float RET[], uniform double a[], float b);
 </pre>
+
+There is a slightly different group of tests related to print (e.g. <code>print_uf</code>, <code>print_f</code>, <code>print_fuf</code>). Both testing function and <code>result</code> prints output to stdout and <code>run_tests.py</code> checks that that output is correct.
 
 ====Writing New Tests====
 
@@ -260,6 +269,7 @@ If some tests fail, the test system will generate an additional output indicatin
 
 Useful commands:
 *	'''run_tests.py''' 		will run all tests and report about fails, passes, new fails, new passes
+*	'''run_tests.py -a xe64 -t gen9-x16 --platform=skl''' will run all tests for gen9-x16 target and skl device, and report about fails, passes, new fails, new passes
 *	'''run_tests.py --target= avx1-i32x16 --arch=x86 --no-opt''' will run all tests with selected target, arch and opt level
 *	'''run_tests.py --target=avx2-i32x16 --wrap-exe=”sde -hsw -- ”''' will run target through sde
 *       '''run_tests.py --verify'''	will verify file fail_db.txt
@@ -277,7 +287,7 @@ When running on Windows, failing tests may cause a dialog window suggesting to f
 * Turn problem reporting off. Start->Search for "Choose how to report problems"->Choose "Never check for solutions (not recommended)".
 
 ===If you want to validate performance (applied to CPU only)===
-	If you want to validate how your changes influence ISPC performance you should use perf.py or alloy -r --only=performance. Note that you must set LLVM_HOME and ISPC_HOME for alloy.py
+	If you want to validate how your changes influence ISPC performance you should use perf.py or alloy -r --only=performance. Note that you must set <code>LLVM_HOME</code> and <code>ISPC_HOME</code> for alloy.py
 
 	If you want to measure performance of your changes use perf.py. Perf.py will build and run all tests listed in perf.ini from “examples” directory and report performance numbers. If you want to compare performance of two ISPC compilers you should use perf.py --ref=reference_compiler. This will generate a comparison report between two compiler versions.
 
