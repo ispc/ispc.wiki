@@ -170,21 +170,21 @@ Tests are in three directories:
 *	'''tests/lit-tests''' - LLVM LIT regression tests
 
 ===If you want to validate stability===
-If you want to check stability of ISPC compiler after your changes you should use <code>run_tests.py</code> or <code>alloy.py -r --only=stability</code>. Note that you must set LLVM_HOME and ISPC_HOME for alloy.py
+If you want to check stability of ISPC compiler after your changes you should use <code>run_tests.py</code> or <code>alloy.py -r --only=stability</code>. Note that you must set <code>LLVM_HOME</code> and <code>ISPC_HOME</code> for alloy.py
 
 Run_tests.py will execute all tests from “tests” and “tests_errors” directories for a given target, arch and opt_level. Then it will report which failed tests (runfail or compfail). Also run_tests.py will check fail_db.txt file with known fails and will report if the fails are new or known.
 
-If you want to have more general view you should use <code>alloy.py -r --only=stability</code>. This will run run_tests.py for all/selected supported targets, archs, opt_levels and LLVM versions (Note that generic targets will run only with x86-64 arch, this is by design). Then you will have full report about fails, new_fails, passes and new_passes. If you don’t have appropriate LLVM version alloy will silently download and build it. You can select combinations for your test runs by using option --only=”” and select targets by using --only-targets=””. Note that alloy will automatically detect targets of your system and SDE (if you set SDE_HOME environment variable).
+If you want to have more general view you should use <code>alloy.py -r --only=stability</code>. This will run run_tests.py for all/selected supported targets, archs, opt_levels and LLVM versions (Note that generic targets will run only with x86-64 arch, this is by design). Then you will have full report about fails, new_fails, passes and new_passes. If you don’t have appropriate LLVM version alloy will silently download and build it. You can select combinations for your test runs by using option --only=”” and select targets by using --only-targets=””. Note that alloy will automatically detect targets of your system and [https://www.intel.com/content/www/us/en/developer/articles/tool/software-development-emulator.html SDE] (if you set SDE_HOME environment variable).
 
-If you want to change fail_db.txt file by adding or deleting fails of current run you should use option --update-errors=F (update fails) or --update-errors=FP (update fails and passes) both in alloy.py and run_tests.py.
+If you want to change fail_db.txt file by adding or deleting fails of current run you should use option --update-errors=F (update fails) or --update-errors=FP (update fails and passes) both in <code>alloy.py</code> and <code>run_tests.py</code>.
 
 ====Test System Design====
 
-Each test is in a self-contained ispc source file; it must define two functions:
+Each test in <code>tests</code> folder is in a self-contained ispc source file checking particular functionality; it must define two functions:
 * result(uniform float<nowiki>[]</nowiki>), which returns the result that the test function should return
-* A test function, named one of f_v, f_f, f_fu, f_di, f_du, or f_duf.  These various names encode the signature of the test function.
+* a test function, named one of f_v, f_f, f_fu, f_di, f_du, or f_duf.  These various names encode the signature of the test function.
 
-The test script compiles each test function to object file for CPU targets or SPIR-V or ZE Binary for Xe targets and then runs the functions above, passing the test function particular values of particular types based on its signature.  It then checks to make sure that the values returned from the call to result() match the values returned from the call to the test function; if they don't the differing values are printed along with an error message.
+The test script compiles each test function to object file for CPU targets or SPIR-V or ZE Binary for Xe targets and then runs the functions above, passing the test function particular values of particular types based on its signature.  It then checks to make sure that the values returned from the call to <code>result()</code> match the values returned from the call to the test function; if they don't the differing values are printed along with an error message.
 
 To make this concrete, here is a example of a test (a cleaned-up version of <tt>tests/bool-float-typeconv.ispc</tt>).  It does a quick sanity check of bool to float type conversion.
 
@@ -200,13 +200,13 @@ To make this concrete, here is a example of a test (a cleaned-up version of <tt>
     }
 </pre>
 
-The test starts from <code>#include "../test_static.isph"</code>. It contains CPU wrappers for "task" functions used in tests. It is motivated by different entry points of ISPC program on CPU and Xe - on CPU it is an <code>export</code> function, on Xe it is a <code>task</code>. To have unified set of tests for CPU and Xe we wrap them to <code>export</code> functions with a <code>launch task</code> inside. For example, the wrapper for the <code>f_f</code> task will be:
+The test starts from <code>#include "../test_static.isph"</code>. It contains CPU wrappers for <code>task</code> functions used in tests. It is motivated by different entry points of ISPC program on CPU and Xe - on CPU it is an <code>export</code> function, on Xe it is a <code>task</code>. To have unified set of tests for CPU and Xe we use <code>task</code> modifier in test functions and wrap them into <code>export</code> functions with a <code>launch task</code> inside for CPU using <code>test_static.isph</code>. For example, the wrapper for the <code>f_f</code> task will be:
 <pre>
 task void f_f(uniform float res[], uniform float vfloat[]);
 export void f_f_cpu_entry_point(uniform float res[], uniform float vfloat[]) { launch[1] f_f(res, vfloat); }
 </pre>
 Now let's look into ISPC functions themselves.
-First, notice that the test function defined here is f_f.  In addition to the array in which to store the result values computed by the function, the RET parameter, functions with the name f_f are also passed an array of floats, with values <nowiki>{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}</nowiki>.  The test function converts this to a varying value <tt>a</tt> by directly indexing into this array with programIndex, giving <tt>a</tt> the value one in the first program instance and so forth. By inspection, we can see that the boolean test in the last line of f_f should evaluate to true for the first two program instances running, and false for all of the rest, and that the conversion of those bools to floats should put 1 in the first two program instances result values and zero in the rest.  These, in turn, are the values that result() reports are expected.
+First, notice that the test function defined here is f_f.  In addition to the array in which to store the result values computed by the function, the RET parameter, functions with the name f_f are also passed an array of floats, with values <nowiki>{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}</nowiki>.  The test function converts this to a varying value <tt>a</tt> by directly indexing into this array with <code>programIndex</code>, giving <tt>a</tt> the value one in the first program instance and so forth. By inspection, we can see that the boolean test in the last line of f_f should evaluate to true for the first two program instances running, and false for all of the rest, and that the conversion of those bools to floats should put 1 in the first two program instances result values and zero in the rest.  These, in turn, are the values that result() reports are expected.
 
 Here are the types and values passed as parameters by the test driver for functions with the various signatures listed above:
 
@@ -288,7 +288,7 @@ When running on Windows, failing tests may cause a dialog window suggesting to f
 
 ====ISPC lit tests====
 In addition to functional tests described in previous sections, ISPC has a set of lit tests in <code>tests/lit-tests</code> based on [https://llvm.org/docs/TestingGuide.html LLVM test infrastructure]. They are mainly used to check compiler code generation or to check compiler diagnostics. To write ISPC lit tests, follow the same rules as for [https://llvm.org/docs/CommandGuide/FileCheck.html LLVM FileCheck].
-ISPC lit tests can be run using <code>make check-all</code> on Linux or <code>Tests/check-all</code> target in Visual Studio.
+ISPC lit tests can be run using <code>make check-all</code> on Linux or <code>Tests/check-all</code> target in Visual Studio on Windows.
 There is a set of features that you can use in lit tests if you need to set up execution rules:
 * '''WINDOWS_HOST, LINUX_HOST, MACOS_HOST''' - will run only on particular host
 * '''X86_ENABLED, ARM_ENABLED, WASM_ENABLED, XE_ENABLED''' - will execute test if ISPC was built with support of the particular target
@@ -319,7 +319,7 @@ void foo() {}
 ===If you want to validate performance (applied to CPU only)===
 	If you want to validate how your changes influence ISPC performance you should use perf.py or alloy -r --only=performance. Note that you must set <code>LLVM_HOME</code> and <code>ISPC_HOME</code> for alloy.py
 
-	If you want to measure performance of your changes use perf.py. Perf.py will build and run all tests listed in perf.ini from “examples” directory and report performance numbers. If you want to compare performance of two ISPC compilers you should use perf.py --ref=reference_compiler. This will generate a comparison report between two compiler versions.
+	If you want to measure performance of your changes use perf.py. Perf.py will build and run all tests listed in perf.ini from “examples/cpu” directory and report performance numbers. If you want to compare performance of two ISPC compilers you should use perf.py --ref=reference_compiler. This will generate a comparison report between two compiler versions.
 
 	If you want to compare two branches of ISPC (For example branch with your changes and master) you should use alloy -r --only=performance. This will build the newest LLVM if needed (Note that LLVM will be built silently. If you want selfbuild or source from tar you should use alloy -b first), build your ISPC compiler, switched to “master” branch, build reference compiler and then execute perf.py. Logs will be in alloy_results[date] directory. Option --compare-with=name_of_chekout_or_branch will change reference branch.
 
