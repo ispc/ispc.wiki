@@ -283,7 +283,7 @@ Useful commands:
 ====Tips for running tests on Windows====
 When running on Windows, failing tests may cause a dialog window suggesting to find a solution on the web or debug a problem. This may be annoying. To turn it off, you need to do two things:
 * Turn debugging off by adding registry DWORD key "DontShowUI" equal to 1 in "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting". More info is here:
- https://docs.microsoft.com/pl-pl/windows/win32/wer/wer-settings
+ https://docs.microsoft.com/en-us/windows/win32/wer/wer-settings
 * Turn problem reporting off. Start->Search for "Choose how to report problems"->Choose "Never check for solutions (not recommended)".
 
 ====ISPC lit tests====
