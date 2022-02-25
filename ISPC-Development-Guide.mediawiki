@@ -15,6 +15,10 @@ Additionally, on Windows you need:
 * '''GnuWin32''' - [[http://gnuwin32.sourceforge.net/]]
 On Windows, '''Cygwin''' package manager is recommended, but other ways to install required dependencies should be ok.
 
+Additionally, on Linux you need:
+* '''ncurses 5.0 library''' or later - use your package manager to install.
+* '''zlib 1.0 library''' or later - use your package manager to install. 
+
 ==1. Building LLVM==
 First, build the LLVM headers and libraries and the clang compiler on your system. '''''For successful ISPC build LLVM must be built with proper flags'''''. The recommended way to build LLVM is to use '''alloy.py''' script from ispc repo. It passes all required flags depending on LLVM version and applies required patches. An alternative is to build it manually.
 
