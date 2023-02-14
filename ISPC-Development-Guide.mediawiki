@@ -22,41 +22,41 @@ Additionally, on Linux you need:
 ==1. Building LLVM==
 First, build the LLVM headers and libraries and the clang compiler on your system. '''''For successful ISPC build LLVM must be built with proper flags'''''. The recommended way to build LLVM is to use '''alloy.py''' script from ispc repo. It passes all required flags depending on LLVM version and applies required patches. An alternative is to build it manually.
 
-''Note: all examples below are using LLVM 13.0 version but you can use any supported LLVM version.''
+''Note: all examples below are using LLVM 14.0 version but you can use any supported LLVM version.''
 
 ===[Recommended] Building LLVM using alloy.py script===
 
 * You need to set <code>LLVM_HOME</code> environment variable to the directory where your LLVM build will reside. It's also recommended to set <code>ISPC_HOME</code> environment variable to the path of ispc repository (i.e. where alloy.py is), but it's optional.
-* Run the script: <code>alloy.py -b --version=13.0</code>. Alloy will automatically patch known LLVM problems using patches from <code>$ISPC_HOME/llvm_patches/*</code> if the patch has the name of the current building LLVM version in his name. It will take about an hour on an average quad-core laptop. It is strongly recommended to use <code>--selfbuild</code> switch on Linux/Mac OS, it will ensure that both ISPC and LLVM libraries are built with the same compiler. This switch is not supported on Windows at the moment. Also, you may want to use <code>--debug</code> switch that allows you to build debug version of LLVM 
+* Run the script: <code>alloy.py -b --version=14.0</code>. Alloy will automatically patch known LLVM problems using patches from <code>$ISPC_HOME/llvm_patches/*</code> if the patch has the name of the current building LLVM version in his name. It will take about an hour on an average quad-core laptop. It is strongly recommended to use <code>--selfbuild</code> switch on Linux/Mac OS, it will ensure that both ISPC and LLVM libraries are built with the same compiler. This switch is not supported on Windows at the moment. Also, you may want to use <code>--debug</code> switch that allows you to build debug version of LLVM 
 
 Alloy will use three folders: <code>$LLVM_HOME/llvm-version</code>, <code>$LLVM_HOME/build-version</code>, and <code>$LLVM_HOME/bin-version</code>. If you want to name the folder yourself you can use --folder= switch, this will result in <code>$LLVM_HOME/bin-your_folder_name</code>, etc. If you already have folder <code>$LLVM_HOME/bin-name</code> alloy will report fatal error, but you can use <code>--force</code> to rebuild LLVM in existing directory.
 
 Logs will be in alloy_results[date] directory.
 
 ===Building LLVM manually===
-* <code>git clone https://github.com/llvm/llvm-project.git llvm-13.0</code>
-* <code>cd llvm-13.0</code>
-* <code>git checkout -b llvmorg-13.0.1 llvmorg-13.0.1</code>
+* <code>git clone https://github.com/llvm/llvm-project.git llvm-14.0</code>
+* <code>cd llvm-14.0</code>
+* <code>git checkout -b llvmorg-14.0.1 llvmorg-14.0.1</code>
 * Apply all patches using <code>git apply</code> related to the required LLVM version from ```$ISPC_HOME/llvm_patches``` <code>ls /ispc/llvm_patches | grep 12_0</code>
-* Create <code>build-13.0</code> and <code>bin-13.0</code> directories next to <code>llvm-13.0</code>.
+* Create <code>build-14.0</code> and <code>bin-14.0</code> directories next to <code>llvm-14.0</code>.
 
 Configure LLVM build using CMake:
 
 '''On Linux:'''
-* Run <code>cmake</code> from <code>build-13.0</code> directory with the following options:
-<pre>cmake  -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-13.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON   -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON  -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86  -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly  ../llvm-13.0/llvm
+* Run <code>cmake</code> from <code>build-14.0</code> directory with the following options:
+<pre>cmake  -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-14.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON   -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON  -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86  -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly  ../llvm-14.0/llvm
 </pre>
 
 '''On Mac OS:'''
-* Run <code>cmake</code> from <code>build-13.0</code> directory with the following options: 
-<pre>cmake  -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-13.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang;libcxx;libcxxabi" -DLLVM_ENABLE_DUMP=ON   -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON  -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86  -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly  ../llvm-13.0/llvm
+* Run <code>cmake</code> from <code>build-14.0</code> directory with the following options: 
+<pre>cmake  -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-14.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang;libcxx;libcxxabi" -DLLVM_ENABLE_DUMP=ON   -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON  -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86  -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly  ../llvm-14.0/llvm
 </pre>
 
 Run <code>make</code>, and then <code>make install</code>. You may want to speed up your build with <code>-jN</code> switch, where N is the number of parallel jobs to run.
 
 '''On Windows:'''
-* Run <code>cmake</code> from <code>build-13.0</code> directory with the following options:
-<pre>cmake -G "Visual Studio 16" -Thost=x64 -DLLVM_LIT_TOOLS_DIR=/absolute/path/to/GnuWin32/bin -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-13.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86 -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly ../llvm-13.0/llvm
+* Run <code>cmake</code> from <code>build-14.0</code> directory with the following options:
+<pre>cmake -G "Visual Studio 16" -Thost=x64 -DLLVM_LIT_TOOLS_DIR=/absolute/path/to/GnuWin32/bin -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-14.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86 -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly ../llvm-14.0/llvm
 </pre>
 * Open the <code>LLVM.sln</code> file in the LLVM directory.  Select the <code>Release</code> configuration, `x64` platform.
 * Right-click on <code>ALL_BUILD</code> in the Solution Explorer, and choose <code>Build</code>. 
@@ -88,7 +88,7 @@ You're now ready to build ISPC:
 
 Add <code>/absolute/path/to/ispc/install/folder/bin</code> to your <code>PATH</code> and you're ready to go!
 
-''A note regarding versions of LLVM: LLVM 10.0 and later are supported. ISPC usually can be built with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT. It is currently recommended that you build with LLVM 13.0 unless you have a specific reason for using any other LLVM branch.''
+''A note regarding versions of LLVM: LLVM 10.0 and later are supported. ISPC usually can be built with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT. It is currently recommended that you build with LLVM 14.0 unless you have a specific reason for using any other LLVM branch.''
 
 '''ISPC-specific variables'''
 * '''ARM_ENABLED''' - build ISPC with ARM support
