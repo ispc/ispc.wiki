@@ -96,7 +96,6 @@ Add <code>/absolute/path/to/ispc/install/folder/bin</code> to your <code>PATH</c
 * '''ISPC_INCLUDE_TESTS''' - generate build targets for the ISPC tests
 * '''ISPC_INCLUDE_UTILS''' - generate build targets for the utils
 * '''ISPC_PREPARE_PACKAGE''' - generate build targets for ISPC package. It also disables generation of build targets for examples and sets static linking for Linux packages.
-* '''ISPC_NO_DUMPS''' - turn off functionality, which requires LLVM dump() functions
 
 You can specify path to required tools using the following variables:
 * '''BISON_EXECUTABLE''' - absolute path to Bison executable
