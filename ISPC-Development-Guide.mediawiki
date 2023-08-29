@@ -88,7 +88,7 @@ You're now ready to build ISPC:
 
 Add <code>/absolute/path/to/ispc/install/folder/bin</code> to your <code>PATH</code> and you're ready to go!
 
-''A note regarding versions of LLVM: LLVM 10.0 and later are supported. ISPC usually can be built with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT. It is currently recommended that you build with LLVM 14.0 unless you have a specific reason for using any other LLVM branch.''
+''A note regarding versions of LLVM: LLVM 13.0 and later are supported. ISPC usually can be built with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT. It is currently recommended that you build with LLVM 15.0 unless you have a specific reason for using any other LLVM branch.''
 
 '''ISPC-specific variables'''
 * '''ARM_ENABLED''' - build ISPC with ARM support
