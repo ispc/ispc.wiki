@@ -14,3 +14,20 @@ Here's the GLIBC versions used in different distributions:
 
 The releases are built on `CentOS 7`, which has the oldest GLIBC among currently supported distributions.
 
+UPDATE July 2024:
+CentOS 7 was supported until June 2024 and now is removed. 
+
+Ubuntu 18.04 LTS:
+
+Standard Support: April 2018 to April 2023 (5 years)
+Extended Security Maintenance (ESM): April 2023 to April 2028 (additional 5 years of support with a subscription)
+
+Ubuntu 20.04 LTS:
+
+Standard Support: April 2020 to April 2025 (5 years)
+Extended Security Maintenance (ESM): April 2025 to April 2030 (additional 5 years of support with a subscription)
+
+Rocky Linux 8:
+
+Full Support: Until May 31, 2024
+Maintenance Support: From June 1, 2024, to May 31, 2029
