@@ -15,7 +15,7 @@ Here's the GLIBC versions used in different distributions:
 The releases are built on `CentOS 7`, which has the oldest GLIBC among currently supported distributions.
 
 UPDATE July 2024:
-CentOS 7 was supported until June 2024 and now is removed. 
+CentOS 7 was supported until June 2024 and has been removed. 
 
 Ubuntu 18.04 LTS:
 
