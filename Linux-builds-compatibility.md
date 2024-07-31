@@ -12,6 +12,7 @@ Here's the GLIBC versions used in different distributions:
 | CentOS 8 / RockyLinux8 / RHEL 8.x | 2.28          | May 2024          | May 2029               |
 | SLES 12 SP5                       | 2.22          | October 31, 2022  | October 31, 2024       |
 | SLES 15 SP3                       | 2.31          | December 2023     | No extended support    |
+| Fedora 39                         | 2.38          | October 2024      | No extended support    |
 
 
 The releases are built on `CentOS 7`, which has the oldest GLIBC among currently supported distributions.
