@@ -79,7 +79,7 @@ Similarly, Pohl et al. evaluated ISPC alongside C++ intrinsics and SIMD programm
 
 In Kandiah et al.’s study on Parsimony, ISPC was also benchmarked against the Simd Library, demonstrating superior performance in certain vectorized operations due to its tailored approach to SIMD execution ([DOI:10.1145/3579990.3580019](https://app.scholarai.io/paper?paper_id=DOI:10.1145/3579990.3580019&original_url=https%3A%2F%2Fdl.acm.org%2Fdoi%2Fabs%2F10.1145%2F3579990.3580019)).
 
-### ISPC vs Google Highway
+### ISPC vs [Google Highway](https://github.com/google/highway)
 **Google Highway: Portable Vector Intrinsics**
 * C++ library
 * Low-level Control: The code resembles low-level SIMD programming. You explicitly handle loading/storing data, constructing masks, and managing control flow.
@@ -123,6 +123,31 @@ export void ConditionalAdd(const float* a, const float* b, const float* c, float
         } else {
             result[i] = a[i];        // Otherwise, keep a
         }
+    }
+}
+```
+
+### ISPC vs [SimSIMD](https://github.com/ashvardanian/SimSIMD)
+SimSIMD is more similar to Google Highway then to ISPC.
+SimSIMD simplifies low-level SIMD programming but still exposes vectorization constructs explicitly.
+Offers a straightforward wrapper around SIMD intrinsics with utilities like loading, storing, blending, and applying masks. It's easier to use than raw intrinsics but still requires manual handling of control flow and masks. The API is minimal and primarily focuses on the most common SIMD operations.
+
+Example:
+```
+#include "simd.hpp"
+using namespace simsimd;
+
+void ConditionalAdd(const float* a, const float* b, const float* c, float* result, size_t count) {
+    for (size_t i = 0; i < count; i += simd<float>::size) {
+        simd<float> va = load<simd<float>>(a + i);
+        simd<float> vb = load<simd<float>>(b + i);
+        simd<float> vc = load<simd<float>>(c + i);
+
+        // Create mask where a > b
+        auto mask = va > vb;
+
+        // Conditional addition using mask
+        store(mask.blend(va + vc, va), result + i);
     }
 }
 ```
