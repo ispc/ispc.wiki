@@ -151,3 +151,6 @@ void ConditionalAdd(const float* a, const float* b, const float* c, float* resul
     }
 }
 ```
+
+Another SIMD library to compare:
+[SIMDe](https://github.com/simd-everywhere/simde)
