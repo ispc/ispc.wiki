@@ -35,8 +35,7 @@ We observe that ISPC is referenced in the following open source projects on Gith
    compiler flows. Their benchmarks demonstrated ISPC’s capability to handle a variety of computational kernels such as dense matrix multiplications and 
    vectorized reductions. Parsimony’s reliance on ISPC allowed for high portability and performance consistency across multiple hardware platforms, 
    highlighting its flexibility. The full implementation, including benchmarks, can be explored in the paper’s supplementary materials 
-   ([DOI:10.1145/3579990.3580019](https://app.scholarai.io/paper? 
-paper_id=DOI:10.1145/3579990.3580019&original_url=https%3A%2F%2Fdl.acm.org%2Fdoi%2Fabs%2F10.1145%2F3579990.3580019)).
+   ([DOI:10.1145/3579990.3580019](https://app.scholarai.io/paper?paper_id=DOI:10.1145/3579990.3580019&original_url=https%3A%2F%2Fdl.acm.org%2Fdoi%2Fabs%2F10.1145%2F3579990.3580019)).
 
  * Extending Futhark's Backend with ISPC
    Malling and Normann (2022) incorporated ISPC as the target language for extending Futhark’s multicore C backend. They demonstrated ISPC’s ease of 
@@ -79,3 +78,51 @@ Several studies have compared ISPC to other SIMD compilers and languages. Notabl
 Similarly, Pohl et al. evaluated ISPC alongside C++ intrinsics and SIMD programming models such as Intel’s ICC. Their findings emphasized ISPC’s user-friendliness and competitive performance, particularly for applications involving complex data-parallel workloads ([DOI:10.1145/2870650.2870653](https://app.scholarai.io/paper?paper_id=DOI:10.1145/2870650.2870653&original_url=https%3A%2F%2Fdl.acm.org%2Fdoi%2Fabs%2F10.1145%2F2870650.2870653)).
 
 In Kandiah et al.’s study on Parsimony, ISPC was also benchmarked against the Simd Library, demonstrating superior performance in certain vectorized operations due to its tailored approach to SIMD execution ([DOI:10.1145/3579990.3580019](https://app.scholarai.io/paper?paper_id=DOI:10.1145/3579990.3580019&original_url=https%3A%2F%2Fdl.acm.org%2Fdoi%2Fabs%2F10.1145%2F3579990.3580019)).
+
+### ISPC vs Google Highway
+**Google Highway: Portable Vector Intrinsics**
+* C++ library
+* Low-level Control: The code resembles low-level SIMD programming. You explicitly handle loading/storing data, constructing masks, and managing control flow.
+* Masking and Predication: Highway requires you to manually create masks and propagate them through operations. This allows for fine-grained control but adds complexity.
+
+Example:
+
+```
+template <class D>
+HWY_ATTR void ConditionalAdd(D d, const float* a, const float* b, const float* c, float* result, size_t count) {
+  for (size_t i = 0; i < count; i += Lanes(d)) {
+    const auto va = hn::Load(d, a + i);
+    const auto vb = hn::Load(d, b + i);
+    const auto vc = hn::Load(d, c + i);
+    
+    // Create a mask where a > b
+    const auto mask = hn::Gt(va, vb);
+    
+    // If a > b, add c; otherwise, keep a
+    const auto conditional_sum = hn::IfThenElse(mask, hn::Add(va, vc), va);
+    
+    hn::Store(conditional_sum, d, result + i);
+  }
+}  
+```
+
+**ISPC: High-Level SIMD Programming**
+* C-based programming language with SIMD extension and some C++ features like function templates.
+* Higher-Level Abstraction: ISPC integrates vectorization into the language itself. Developers work with uniform (scalar) and varying (vectorized) types without needing explicit intrinsics.
+* Varying Control Flow: Control flow in ISPC, such as if, automatically handles masks under the hood. You don’t need to manage masks explicitly.
+* Simplified SIMD Programming: ISPC abstracts many low-level SIMD details, allowing developers to focus on the logic rather than architecture-specific nuances.
+* Task Parallelism: ISPC also supports task-level parallelism for multi-threaded execution.
+
+Example:
+
+```
+export void ConditionalAdd(const float* a, const float* b, const float* c, float* result, int count) {
+    foreach (i = 0 ... count) {
+        if (a[i] > b[i]) {
+            result[i] = a[i] + c[i];  // If a > b, add c to a
+        } else {
+            result[i] = a[i];        // Otherwise, keep a
+        }
+    }
+}
+```
