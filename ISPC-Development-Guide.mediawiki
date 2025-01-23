@@ -340,3 +340,58 @@ void foo() {}
 *	'''alloy.py -r --only=performance -n10'''	will run each test ten times
 *	'''alloy.py -r --only=performance --notify=mail@mail.com''' will send results to your e-mail
 *	'''alloy.py -r --only=performance --compare-with=”old_version”''' will compare to ISPC from “old_version” branch
+
+= Adding New Target to ISPC =
+With the introduction of generic targets in ISPC, adding a new target has become straightforward. Follow these steps to integrate a new target seamlessly:
+
+== 1. Define the New Target in ''ISPCTarget'' Class ==
+* Add the new target to the <code>ISPCTarget</code> class in [https://github.com/ispc/ispc/blob/main/src/target_enums.h target_enums.h] and [https://github.com/ispc/ispc/blob/main/src/target_enums.cpp target_enums.cpp], ensuring it aligns with the existing targets.
+
+== 2. Assign to a Target Group ==
+* Include the new target in the appropriate group, such as x86, Neon, or Wasm (e.g. <code>ISPCTargetIsNeon</code>).
+
+== 3. Set Default Properties ==
+* Configure the target's defaults in [https://github.com/ispc/ispc/blob/main/src/ispc.cpp ispc.cpp], following the pattern of existing targets. Key properties to define include:
+** <code>ISA</code>
+** <code>nativeVectorWidth</code>
+** <code>nativeVectorAlignment</code>
+** <code>dataTypeWidth</code>
+** <code>vectorWidth</code>
+** <code>maskBitCount</code>
+* Descriptions of these properties can be found in [https://github.com/ispc/ispc/blob/main/src/ispc.h ispc.h].
+
+== 4. Modify the Build System ==
+* Create a new target file <code>target-<your_target>.ll</code> in the <code><root>/builtins</code> folder using the appropriate template.
+* Add the target to the corresponding list in [https://github.com/ispc/ispc/blob/main/CMakeLists.txt CMakeLists.txt].
+
+== 5. Update Built-in Functions ==
+* Add the target to the <code>targetParentMap</code> in [https://github.com/ispc/ispc/blob/main/src/builtins.cpp builtins.cpp]: determine the parent target, which provides standard library function implementations. If custom implementations are required, place them in <code>builtins/target-<your_target>.ll</code>. If you want to learn more about hierarchical ISPC targets, read [https://github.com/ispc/ispc/blob/main/docs/design/TargetRedesign.md this].
+
+== 6. Verify the Target ==
+* Build ISPC and run the following command to confirm the target appears in the supported list:
+  ispc --support-matrix
+
+* You can also run initial tests using:
+  scripts/run_tests.py --target=<your-target>
+
+* Example:
+  scripts/run_tests.py --target=neon-i16x16
+
+== 7. Enable Hardware Features (Optional) ==
+* Review the list of supported hardware features in [https://github.com/ispc/ispc/blob/main/src/ispc.h ispc.h] (features prefixed with <code>m_has</code>, e.g., <code>m_hasHalfConverts</code>).
+* For x86 targets, features are statically defined in [https://github.com/ispc/ispc/blob/main/src/ispc.cpp ispc.cpp].
+* For ARM targets, some features are dynamically detected at runtime (grep <code>lIsARMFeatureSupported</code> function to follow the logic).
+* Implement target-specific feature optimizations where necessary to avoid falling back to less efficient parent implementations.
+
+== 8. Test the Target Thoroughly ==
+* Run all tests, add new ones if needed, and ensure they pass with different optimization levels:
+
+  scripts/run_tests.py --target=<your-target> -o [O0|O1|O2]
+
+== 9. Update Documentation ==
+* Add the new target to the official ISPC documentation to provide visibility and guidance for future users.
+
+== 10. Integrate into Regular Testing (CI) ==
+* Add the new target to regular testing in [https://github.com/ispc/ispc/blob/main/.github/workflows/ispc-ci.yml ispc-ci.yml] to ensure ongoing validation and stability.
+
+By following these steps, you can successfully add and validate a new target in ISPC.
