@@ -345,10 +345,10 @@ void foo() {}
 With the introduction of generic targets in ISPC, adding a new target has become straightforward. Follow the steps below to integrate a new target seamlessly. You can use https://github.com/ispc/ispc/pull/3188 as a reference:
 
 == 1. Define the New Target in ''ISPCTarget'' Class ==
-* Add the new target to the <code>ISPCTarget</code> class in [https://github.com/ispc/ispc/blob/main/src/target_enums.h target_enums.h] and [https://github.com/ispc/ispc/blob/main/src/target_enums.cpp target_enums.cpp] ([https://github.com/ispc/ispc/pull/3188/commits/0f7098a63b5e0c220935d8dd5b38e4b9da4da502] 0f7098a]).
+* Add the new target to the <code>ISPCTarget</code> class in [https://github.com/ispc/ispc/blob/main/src/target_enums.h target_enums.h] and [https://github.com/ispc/ispc/blob/main/src/target_enums.cpp target_enums.cpp] ([https://github.com/ispc/ispc/pull/3188/commits/0f7098a63b5e0c220935d8dd5b38e4b9da4da502 0f7098a]).
 
 == 2. Assign to a Target Group ==
-* Include the new target in the appropriate group, such as x86, Neon, or Wasm (e.g. <code>ISPCTargetIsNeon</code>) ([https://github.com/ispc/ispc/pull/3188/commits/094a3fc654086fd309b9b8531ab0a8d8dd59504f 094a3fc].
+* Include the new target in the appropriate group, such as x86, Neon, or Wasm (e.g. <code>ISPCTargetIsNeon</code>) ([https://github.com/ispc/ispc/pull/3188/commits/094a3fc654086fd309b9b8531ab0a8d8dd59504f 094a3fc]).
 
 == 3. Set Default Properties ==
 * Configure the target's defaults in [https://github.com/ispc/ispc/blob/main/src/ispc.cpp ispc.cpp], following the pattern of existing targets ([https://github.com/ispc/ispc/pull/3188/commits/2386b7b6553cb5da2a7815891ed2c879aa64383e 2386b7b]). Key properties to define include:
