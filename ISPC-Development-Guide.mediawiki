@@ -342,16 +342,16 @@ void foo() {}
 *	'''alloy.py -r --only=performance --compare-with=”old_version”''' will compare to ISPC from “old_version” branch
 
 = Adding New Target to ISPC =
-With the introduction of generic targets in ISPC, adding a new target has become straightforward. Follow these steps to integrate a new target seamlessly:
+With the introduction of generic targets in ISPC, adding a new target has become straightforward. Follow the steps below to integrate a new target seamlessly. You can use https://github.com/ispc/ispc/pull/3188 as a reference:
 
 == 1. Define the New Target in ''ISPCTarget'' Class ==
-* Add the new target to the <code>ISPCTarget</code> class in [https://github.com/ispc/ispc/blob/main/src/target_enums.h target_enums.h] and [https://github.com/ispc/ispc/blob/main/src/target_enums.cpp target_enums.cpp], ensuring it aligns with the existing targets.
+* Add the new target to the <code>ISPCTarget</code> class in [https://github.com/ispc/ispc/blob/main/src/target_enums.h target_enums.h] and [https://github.com/ispc/ispc/blob/main/src/target_enums.cpp target_enums.cpp] ([https://github.com/ispc/ispc/pull/3188/commits/0f7098a63b5e0c220935d8dd5b38e4b9da4da502] 0f7098a]).
 
 == 2. Assign to a Target Group ==
-* Include the new target in the appropriate group, such as x86, Neon, or Wasm (e.g. <code>ISPCTargetIsNeon</code>).
+* Include the new target in the appropriate group, such as x86, Neon, or Wasm (e.g. <code>ISPCTargetIsNeon</code>) ([https://github.com/ispc/ispc/pull/3188/commits/094a3fc654086fd309b9b8531ab0a8d8dd59504f 094a3fc].
 
 == 3. Set Default Properties ==
-* Configure the target's defaults in [https://github.com/ispc/ispc/blob/main/src/ispc.cpp ispc.cpp], following the pattern of existing targets. Key properties to define include:
+* Configure the target's defaults in [https://github.com/ispc/ispc/blob/main/src/ispc.cpp ispc.cpp], following the pattern of existing targets ([https://github.com/ispc/ispc/pull/3188/commits/2386b7b6553cb5da2a7815891ed2c879aa64383e 2386b7b]). Key properties to define include:
 ** <code>ISA</code>
 ** <code>nativeVectorWidth</code>
 ** <code>nativeVectorAlignment</code>
@@ -362,10 +362,10 @@ With the introduction of generic targets in ISPC, adding a new target has become
 
 == 4. Modify the Build System ==
 * Create a new target file <code>target-<your_target>.ll</code> in the <code><root>/builtins</code> folder using the appropriate template.
-* Add the target to the corresponding list in [https://github.com/ispc/ispc/blob/main/CMakeLists.txt CMakeLists.txt].
+* Add the target to the corresponding list in [https://github.com/ispc/ispc/blob/main/CMakeLists.txt CMakeLists.txt] ([https://github.com/ispc/ispc/pull/3188/commits/83b6aba313e61ff19fe0d3b5c7467d8c904d3312 83b6aba]).
 
-== 5. Update Built-in Functions ==
-* Add the target to the <code>targetParentMap</code> in [https://github.com/ispc/ispc/blob/main/src/builtins.cpp builtins.cpp]: determine the parent target, which provides standard library function implementations. If custom implementations are required, place them in <code>builtins/target-<your_target>.ll</code>. If you want to learn more about hierarchical ISPC targets, read [https://github.com/ispc/ispc/blob/main/docs/design/TargetRedesign.md this].
+== 5. Add the target to hierarchical set of ISPC targets ==
+* Add the target to the <code>targetParentMap</code> in [https://github.com/ispc/ispc/blob/main/src/builtins.cpp builtins.cpp]: determine the parent target, which provides standard library function implementations. If custom implementations are required, place them in <code>builtins/target-<your_target>.ll</code>. If you want to learn more about hierarchical ISPC targets, read [https://github.com/ispc/ispc/blob/main/docs/design/TargetRedesign.md this] ([https://github.com/ispc/ispc/pull/3188/commits/f8ac14fce2477de730d1ac444987559bba7ffb55 f8ac14f]).
 
 == 6. Verify the Target ==
 * Build ISPC and run the following command to confirm the target appears in the supported list:
@@ -381,7 +381,7 @@ With the introduction of generic targets in ISPC, adding a new target has become
 * Review the list of supported hardware features in [https://github.com/ispc/ispc/blob/main/src/ispc.h ispc.h] (features prefixed with <code>m_has</code>, e.g., <code>m_hasHalfConverts</code>).
 * For x86 targets, features are statically defined in [https://github.com/ispc/ispc/blob/main/src/ispc.cpp ispc.cpp].
 * For ARM targets, some features are dynamically detected at runtime (grep <code>lIsARMFeatureSupported</code> function to follow the logic).
-* Implement target-specific feature optimizations where necessary to avoid falling back to less efficient parent implementations.
+* Implement target-specific feature optimizations where necessary to avoid falling back to less efficient parent implementations ([https://github.com/ispc/ispc/pull/3188/commits/7cb013ee645eb8401d41a4b0eb5c188333f50dfb 7cb013e]).
 
 == 8. Test the Target Thoroughly ==
 * Run all tests, add new ones if needed, and ensure they pass with different optimization levels:
@@ -389,9 +389,9 @@ With the introduction of generic targets in ISPC, adding a new target has become
   scripts/run_tests.py --target=<your-target> -o [O0|O1|O2]
 
 == 9. Update Documentation ==
-* Add the new target to the official ISPC documentation to provide visibility and guidance for future users.
+* Add the new target to the official ISPC documentation to provide visibility and guidance for the users ([https://github.com/ispc/ispc/pull/3188/commits/59d5de3c1949f6136b8eb0681912f6154c09aac3 59d5de3]).
 
 == 10. Integrate into Regular Testing (CI) ==
-* Add the new target to regular testing in [https://github.com/ispc/ispc/blob/main/.github/workflows/ispc-ci.yml ispc-ci.yml] to ensure ongoing validation and stability.
+* Add the new target to regular testing in [https://github.com/ispc/ispc/blob/main/.github/workflows/ispc-ci.yml ispc-ci.yml] to ensure ongoing validation and stability ([https://github.com/ispc/ispc/pull/3188/commits/acabe15b142c59993a13e8b30fbf2a8e2653cb53 acabe15]).
 
 By following these steps, you can successfully add and validate a new target in ISPC.
