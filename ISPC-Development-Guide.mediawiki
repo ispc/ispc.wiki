@@ -362,7 +362,7 @@ With the introduction of generic targets in ISPC, adding a new target has become
 
 == 4. Modify the Build System ==
 * Create a new target file <code>target-<your_target>.ll</code> in the <code><root>/builtins</code> folder using the appropriate template.
-* Add the target to the corresponding list in [https://github.com/ispc/ispc/blob/main/CMakeLists.txt CMakeLists.txt] ([https://github.com/ispc/ispc/pull/3188/commits/83b6aba313e61ff19fe0d3b5c7467d8c904d3312 83b6aba]).
+* Add the target to the corresponding list in [https://github.com/ispc/ispc/blob/main/CMakeLists.txt CMakeLists.txt] ([https://github.com/ispc/ispc/pull/3188/commits/ece2c350f931bebf5596240b2398d133904dbdcc ece2c35]).
 
 == 5. Add the target to hierarchical set of ISPC targets ==
 * Add the target to the <code>targetParentMap</code> in [https://github.com/ispc/ispc/blob/main/src/builtins.cpp builtins.cpp]: determine the parent target, which provides standard library function implementations. If custom implementations are required, place them in <code>builtins/target-<your_target>.ll</code>. If you want to learn more about hierarchical ISPC targets, read [https://github.com/ispc/ispc/blob/main/docs/design/TargetRedesign.md this] ([https://github.com/ispc/ispc/pull/3188/commits/f8ac14fce2477de730d1ac444987559bba7ffb55 f8ac14f]).
