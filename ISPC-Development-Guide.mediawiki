@@ -13,7 +13,6 @@ You may follow the steps below or use [https://github.com/ispc/ispc/tree/main/do
 Additionally, on Windows you need:
 * '''Visual Studio 2019/Visual Studio 2019 Build Tools''' or later
 * '''GnuWin32''' - [[http://gnuwin32.sourceforge.net/]]
-On Windows, '''Cygwin''' package manager is recommended, but other ways to install required dependencies should be ok.
 
 Additionally, on Linux you need:
 * '''ncurses 5.0 library''' or later - use your package manager to install.
