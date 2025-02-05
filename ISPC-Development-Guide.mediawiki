@@ -124,21 +124,19 @@ cmake superbuild -B build --preset os -G "NMake Makefiles" -DINSTALL_WITH_XE_DEP
 =Test system=
 ==Test system structure==
 The system consists of three main scripts:
-*	'''alloy.py''' - the main part of test system. This script executes other scripts and gathers their results.
-*	'''run_tests.py''' - stability part of test system. The script reports the names of failing tests for a given target.
-*	'''perf.py''' - performance part of test system. The script runs performance tests for CPU targets and reports out results for a given compiler. 
+*	'''scripts/alloy.py''' - the main part of test system. This script executes other scripts and gathers their results.
+*	'''scripts/run_tests.py''' - stability part of test system. The script reports the names of failing tests for a given target.
+*	'''scripts/perf.py''' - performance part of test system. The script runs performance tests for CPU targets and reports out results for a given compiler.
 Also system has some additional files:
-*	'''fail_db.txt''' - file with list of known fails.
-*	'''test_static.cpp''' - C++ file, which executes ISPC functions in stability testing for CPU targets.
-*	'''test_static_l0.cpp''' - C++ file, which executes ISPC functions in stability testing for Xe targets.
-*       '''test_static.isph''' - ISPC header containing CPU "export" wrappers for "task" functions used in tests.
-*	'''perf.ini''' - configuration file for performance testing.
-*	'''common.py''' - file with common functions of test system.
-*	'''check_env.py''' - script which reports which tools, SDE and compilers are in your PATHs and other relevant environment variables
+*	'''tests/fail_db.txt''' - file with list of known fails.
+*	'''tests/test_static.cpp''' - C++ file, which executes ISPC functions in stability testing for CPU targets.
+*	'''tests/test_static_l0.cpp''' - C++ file, which executes ISPC functions in stability testing for Xe targets.
+*       '''tests/test_static.isph''' - ISPC header containing CPU "export" wrappers for "task" functions used in tests.
+*	'''scripts/perf.ini''' - configuration file for performance testing.
+*	'''scripts/common.py''' - file with common functions of test system.
 Tests are in three directories:
 *	'''examples''' - performance tests. Each test in its folder
-*	'''tests''' - stability tests. Executes through test_static.cpp/test_static_l0.cpp
-*	'''tests_errors''' - negative stability tests (which should report an error).
+*	'''tests/func-tests''' - stability tests. Executes through test_static.cpp/test_static_l0.cpp
 *	'''tests/lit-tests''' - LLVM LIT regression tests
 
 ===If you want to validate stability===
@@ -221,7 +219,7 @@ To run the tests, run the <tt>run_tests.py</tt> python script in the top-level i
 If successful, the test script will print output like:
 
 <pre>
-% ./run_tests.py
+% ./scripts/run_tests.py
 Executed 1517 / 1543 (26 skipped)
 
 PASSRATE (1517/1517) = 100%
