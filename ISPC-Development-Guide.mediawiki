@@ -17,6 +17,22 @@ Additionally, on Windows you need:
 Additionally, on Linux you need:
 * '''libc library''' for all target platforms - use your package manager to install (e.g. `g++-multilib` on Debian/Ubuntu).
 
+* '''Clang/LLVM'''
+
+Most of development day-to-day tasks can be performed using pre-built Clang/LLVM that can be downloaded from [[ispc.dependencies|https://github.com/ispc/ispc.dependencies/releases]]. Download and unpack the archive. Make sure that unpacked clang works that is usually fine with Windows but it can be tricky with Linux.
+
+==0. Quick Start==
+
+These section explains how to build with prebuilt Clang/LLVM.
+
+===Linux===
+
+Use script ./script/quick-start-build.sh
+
+===Windows===
+
+Use script ./script/quick-start-build.ps1
+
 ==1. Building LLVM==
 First, build the LLVM headers and libraries and the clang compiler on your system. '''''For successful ISPC build LLVM must be built with proper flags'''''. The recommended way to build LLVM is to use '''alloy.py''' script from ispc repo. It passes all required flags depending on LLVM version and applies required patches. An alternative is to build it manually.
 
