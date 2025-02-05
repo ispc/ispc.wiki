@@ -24,13 +24,22 @@ Additionally, on Linux you need:
 
 ==0. Quick Start==
 
-These section explains how to build with prebuilt Clang/LLVM.
+These section explains how to build ISPC using prebuilt Clang/LLVM.
 
 ===Linux===
 
-Run the following script
+====Ubuntu 22.04====
 
-<pre>./script/quick-start-build.sh</pre>
+Install prerequisites:
+
+<pre>apt-get install git curl cmake xz-utils m4 flex bison python3 libtbb-dev g++-multilib</pre>
+
+Run the following commands:
+
+<pre>git clone --recursive https://github.com/ispc/ispc
+./ispc/script/quick-start-build.sh</pre>
+
+Note, that this script automatically downloads Clang/LLVM. You can provide the required LLVM version via the positional argument.
 
 ===Windows===
 
