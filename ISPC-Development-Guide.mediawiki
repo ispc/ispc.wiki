@@ -9,6 +9,10 @@ You may follow the steps below or use [https://github.com/ispc/ispc/tree/main/do
 * '''Flex 2.6''' or later - use your package manager to install.
 * '''m4 1.4''' or later - use your package manager to install.
 * '''git''' client to check out LLVM and ISPC sources accordingly. Make sure that '''git''' has access to the Internet, i.e. all proxy settings are in place.
+* '''Clang/LLVM'''
+
+Most of development day-to-day tasks can be performed using pre-built Clang/LLVM that can be downloaded from [[ispc.dependencies|https://github.com/ispc/ispc.dependencies/releases]]. Download and unpack the archive. Make sure that unpacked clang works that is usually fine with Windows but it can be tricky with Linux.
+
 
 Additionally, on Windows you need:
 * '''Visual Studio 2019/Visual Studio 2019 Build Tools''' or later
@@ -17,9 +21,6 @@ Additionally, on Windows you need:
 Additionally, on Linux you need:
 * '''libc library''' for all target platforms - use your package manager to install (e.g. `g++-multilib` on Debian/Ubuntu).
 
-* '''Clang/LLVM'''
-
-Most of development day-to-day tasks can be performed using pre-built Clang/LLVM that can be downloaded from [[ispc.dependencies|https://github.com/ispc/ispc.dependencies/releases]]. Download and unpack the archive. Make sure that unpacked clang works that is usually fine with Windows but it can be tricky with Linux.
 
 ==0. Quick Start==
 
@@ -27,11 +28,14 @@ These section explains how to build with prebuilt Clang/LLVM.
 
 ===Linux===
 
-Use script ./script/quick-start-build.sh
+Run the following script
+
+<pre>./script/quick-start-build.sh</pre>
 
 ===Windows===
 
-Use script ./script/quick-start-build.ps1
+Run the following script
+<pre>./script/quick-start-build.ps1</pre>
 
 ==1. Building LLVM==
 First, build the LLVM headers and libraries and the clang compiler on your system. '''''For successful ISPC build LLVM must be built with proper flags'''''. The recommended way to build LLVM is to use superbuild CMake configuration. It passes all required flags depending on LLVM version and applies required patches.
@@ -40,19 +44,22 @@ First, build the LLVM headers and libraries and the clang compiler on your syste
 
 ===Building LLVM using superbuild===
 
-<code>git clone --recursive https://github.com/ispc/ispc
+<pre>git clone --recursive https://github.com/ispc/ispc
 cmake -B build-llvm ispc/superbuild --preset os -DLLVM_VERSION=18.1 -DCMAKE_INSTALL_PREFIX=llvm-18.1 -DBUILD_STAGE2_TOOLCHAIN_ONLY=ON
-cmake --build build-llvm</code>
+cmake --build build-llvm</pre>
 
+You may want to speed up your build with -jN switch, where N is a number of parallel jobs to run.
 Once cmake build is completed, the <code>llvm-18.1</code> directory contains clang and LLVM with required libraries and headers ready to be used to build ISPC.
 
-Make sure to add <code>bin</code> folder under this directory to the system PATH environment variable. It can be done on Linux/Mac OS as the following:
+Make sure to add <code>bin</code> folder under this directory to the system PATH environment variable.
 
-<code>export PATH=$HOME_DIR/llvm-18.1/bin:$PATH</code>
+For Linux/Mac OS:
 
-For Windows PowerShell: <code>$env:PATH = "$env:HOME_DIR\llvm-18.1\bin;" + $env:PATH</code>
+<pre>export PATH=$HOME_DIR/llvm-18.1/bin:$PATH</pre>
 
-For Windows cmd: set "PATH=%HOME_DIR\llvm-18.1\bin;%PATH%"
+For Windows PowerShell: <pre>$env:PATH = "$env:HOME_DIR\llvm-18.1\bin;" + $env:PATH</pre>
+
+For Windows cmd: <pre>set "PATH=%HOME_DIR\llvm-18.1\bin;%PATH%"</pre>
 
 ==2. Building ISPC==
 
@@ -60,8 +67,8 @@ For Windows cmd: set "PATH=%HOME_DIR\llvm-18.1\bin;%PATH%"
 
 You're now ready to build ISPC. Run CMake with the following options:
 
-<code>cmake -B build-ispc ispc
-cmake --build build-ispc</code>
+<pre>cmake -B build-ispc ispc
+cmake --build build-ispc</pre>
 
 ISPC executable is placed under <code>bin</code> directory in the build directory. You may use it or provide <code>CMAKE_INSTALL_PRERIX</code> and run install target to install ISPC in the desired location.
 
@@ -107,13 +114,7 @@ If you want to build a complete ISPC package with cross-compilation and Xe suppo
 
 On Linux:
 * <pre>
-cmake superbuild \
-    -B build-xe-cross-ispc \
-    --preset os \
-    -DISPC_CROSS=ON \
-    -DINSTALL_WITH_XE_DEPS=ON \
-    -DPREBUILT_STAGE2_PATH="${HOME_DIR}/llvm-18.1" \
-    -DCMAKE_INSTALL_PREFIX="${HOME_DIR}"/ispc-xe-cross
+cmake superbuild -B build-xe-cross-ispc --preset os -DISPC_CROSS=ON -DINSTALL_WITH_XE_DEPS=ON -DPREBUILT_STAGE2_PATH="${HOME_DIR}/llvm-18.1" -DCMAKE_INSTALL_PREFIX="${HOME_DIR}"/ispc-xe-cross
 </pre>
 
 On Windows cmd:
