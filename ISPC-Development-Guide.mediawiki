@@ -34,75 +34,36 @@ Use script ./script/quick-start-build.sh
 Use script ./script/quick-start-build.ps1
 
 ==1. Building LLVM==
-First, build the LLVM headers and libraries and the clang compiler on your system. '''''For successful ISPC build LLVM must be built with proper flags'''''. The recommended way to build LLVM is to use '''alloy.py''' script from ispc repo. It passes all required flags depending on LLVM version and applies required patches. An alternative is to build it manually.
+First, build the LLVM headers and libraries and the clang compiler on your system. '''''For successful ISPC build LLVM must be built with proper flags'''''. The recommended way to build LLVM is to use superbuild CMake configuration. It passes all required flags depending on LLVM version and applies required patches.
 
-''Note: all examples below are using LLVM 14.0 version but you can use any supported LLVM version.''
+''Note: all examples below are using LLVM 18.1 version but you can use any supported LLVM version. They also suppose that ISPC_HOME environment variable points to the path of ISPC repository and HOME_DIR points to the directory where an user starts to run command listed below.''
 
-===[Recommended] Building LLVM using alloy.py script===
+===Building LLVM using superbuild===
 
-* You need to set <code>LLVM_HOME</code> environment variable to the directory where your LLVM build will reside. It's also recommended to set <code>ISPC_HOME</code> environment variable to the path of ispc repository (i.e. where alloy.py is), but it's optional.
-* Run the script: <code>alloy.py -b --version=14.0</code>. Alloy will automatically patch known LLVM problems using patches from <code>$ISPC_HOME/llvm_patches/*</code> if the patch has the name of the current building LLVM version in his name. It will take about an hour on an average quad-core laptop. It is strongly recommended to use <code>--selfbuild</code> switch on Linux/Mac OS, it will ensure that both ISPC and LLVM libraries are built with the same compiler. This switch is not supported on Windows at the moment. Also, you may want to use <code>--debug</code> switch that allows you to build debug version of LLVM 
+<code>git clone --recursive https://github.com/ispc/ispc
+cmake -B build-llvm ispc/superbuild --preset os -DLLVM_VERSION=18.1 -DCMAKE_INSTALL_PREFIX=llvm-18.1 -DBUILD_STAGE2_TOOLCHAIN_ONLY=ON
+cmake --build build-llvm</code>
 
-Alloy will use three folders: <code>$LLVM_HOME/llvm-version</code>, <code>$LLVM_HOME/build-version</code>, and <code>$LLVM_HOME/bin-version</code>. If you want to name the folder yourself you can use --folder= switch, this will result in <code>$LLVM_HOME/bin-your_folder_name</code>, etc. If you already have folder <code>$LLVM_HOME/bin-name</code> alloy will report fatal error, but you can use <code>--force</code> to rebuild LLVM in existing directory.
+Once cmake build is completed, the <code>llvm-18.1</code> directory contains clang and LLVM with required libraries and headers ready to be used to build ISPC.
 
-Logs will be in alloy_results[date] directory.
+Make sure to add <code>bin</code> folder under this directory to the system PATH environment variable. It can be done on Linux/Mac OS as the following:
 
-===Building LLVM manually===
-* <code>git clone https://github.com/llvm/llvm-project.git llvm-14.0</code>
-* <code>cd llvm-14.0</code>
-* <code>git checkout -b llvmorg-14.0.1 llvmorg-14.0.1</code>
-* Apply all patches using <code>git apply</code> related to the required LLVM version from ```$ISPC_HOME/llvm_patches``` <code>ls /ispc/llvm_patches | grep 12_0</code>
-* Create <code>build-14.0</code> and <code>bin-14.0</code> directories next to <code>llvm-14.0</code>.
+<code>export PATH=$HOME_DIR/llvm-18.1/bin:$PATH</code>
 
-Configure LLVM build using CMake:
+For Windows PowerShell: <code>$env:PATH = "$env:HOME_DIR\llvm-18.1\bin;" + $env:PATH</code>
 
-'''On Linux:'''
-* Run <code>cmake</code> from <code>build-14.0</code> directory with the following options:
-<pre>cmake  -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-14.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON   -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON  -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86  -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly  ../llvm-14.0/llvm
-</pre>
-
-'''On Mac OS:'''
-* Run <code>cmake</code> from <code>build-14.0</code> directory with the following options: 
-<pre>cmake  -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-14.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang;libcxx;libcxxabi" -DLLVM_ENABLE_DUMP=ON   -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON  -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86  -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly  ../llvm-14.0/llvm
-</pre>
-
-Run <code>make</code>, and then <code>make install</code>. You may want to speed up your build with <code>-jN</code> switch, where N is the number of parallel jobs to run.
-
-'''On Windows:'''
-* Run <code>cmake</code> from <code>build-14.0</code> directory with the following options:
-<pre>cmake -G "Visual Studio 16" -Thost=x64 -DLLVM_LIT_TOOLS_DIR=/absolute/path/to/GnuWin32/bin -DCMAKE_INSTALL_PREFIX=/absolute/path/to/bin-14.0 -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS="clang" -DLLVM_ENABLE_DUMP=ON -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_INSTALL_UTILS=ON -DLLVM_TARGETS_TO_BUILD=AArch64\;ARM\;X86 -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=WebAssembly ../llvm-14.0/llvm
-</pre>
-* Open the <code>LLVM.sln</code> file in the LLVM directory.  Select the <code>Release</code> configuration, `x64` platform.
-* Right-click on <code>ALL_BUILD</code> in the Solution Explorer, and choose <code>Build</code>. 
-* Right-click on <code>INSTALL</code> in the Solution Explorer, and choose <code>Build</code>. This copies the appropriate files into the install directory.
-
-Once LLVM is installed, make sure that the <code>bin</code> directory it installs its binaries into is in your <code>PATH</code>.  (In particular, the tools <code>llvm-config</code> and <code>clang</code> must be available to build ISPC.
+For Windows cmd: set "PATH=%HOME_DIR\llvm-18.1\bin;%PATH%"
 
 ==2. Building ISPC==
 
 ===2.1 Building ISPC for CPU development===
-You're now ready to build ISPC:
 
-* Create a build directory <code>mkdir build</code> in ISPC root folder.
+You're now ready to build ISPC. Run CMake with the following options:
 
-'''On Linux/Mac OS:'''
-* Run CMake from build directory with the following options: <code>cmake -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder path/to/ispc/source/root </code>
-* Run <code>make</code>, and then <code>make install</code>. You may want to speed up your build with -jN switch, where N is a number of parallel jobs to run.
+<code>cmake -B build-ispc ispc
+cmake --build build-ispc</code>
 
-'''Known issues and workarounds:'''
-* If you are building on RHEL 6.x or CentOS 6.x, and are seeing <code>/usr/bin/ld: cannot find -lpthread</code> during link of ispc, you will need to install the <code>glibc-static</code> package.
-* If you are building on RHEL 6.x or CentOS 6.x, and are seeing <code>/usr/bin/ld: cannot find -lstdc++</<code> during link of ispc, you will need to install the <code>libstdc++-static</code> package.
-* If you run into the following error: <code>/usr/include/gnu/stubs.h:7:11: fatal error: 'gnu/stubs-32.h' file not found</code> you will need to install the 32-bit version of the glibc-devel package as explained at http://stackoverflow.com/questions/7412548/gnu-stubs-32-h-no-such-file-or-directory.
-* The static repository may need to be explicitly enabled. For example on RHEL 6.x, edit <code>/etc/yum.repos.d/redhat.repo</code> and set <code>enabled = 1</code> in the <code>rhel-6-workstation-optional-rpms</code> section.
-
-'''On Windows:'''
-* Run cmake from build directory with the following options: <code>cmake -G "Visual Studio 16" -Thost=x64 -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder path/to/ispc/source/root </code>
-* Open <code>ispc.sln</code> from the build directory. Select the <code>Release</code> configuration and <code>x64</code> platform and then build the solution
-* Right-click on <code>INSTALL</code> in the Solution Explorer, and choose <code>Build</code>. This copies the appropriate files into the install directory.
-
-Add <code>/absolute/path/to/ispc/install/folder/bin</code> to your <code>PATH</code> and you're ready to go!
-
-''A note regarding versions of LLVM: LLVM 13.0 and later are supported. ISPC usually can be built with recent versions of the LLVM development top-of-tree, though there are occasionally bugs with ToT. It is currently recommended that you build with LLVM 15.0 unless you have a specific reason for using any other LLVM branch.''
+ISPC executable is placed under <code>bin</code> directory in the build directory. You may use it or provide <code>CMAKE_INSTALL_PRERIX</code> and run install target to install ISPC in the desired location.
 
 '''ISPC-specific variables'''
 * '''ARM_ENABLED''' - build ISPC with ARM support
@@ -130,41 +91,35 @@ Depending on which target OSes are selected you will be asked to provide additio
 * '''ISPC_IOS_SDK_PATH''' - path to the root of iOS SDK (is available on macOS systems)
 
 ===2.3 Building ISPC with Xe support===
+
 Xe-enabled build is supported on Windows and Linux, and it has three additional dependencies:
 * [https://github.com/KhronosGroup/SPIRV-LLVM-Translator KhronosGroup/SPIRV-LLVM-Translator]
 * [https://github.com/intel/vc-intrinsics intel/vc-intrinsics]
 * [https://github.com/oneapi-src/level-zero oneapi-src/level-zero]
-Please use exact commits SHA as used in [https://github.com/ispc/ispc/blob/main/docker/centos/7/xpu_ispc_build/Dockerfile Dockerfile] and the same LLVM as you plan to build ISPC.
-CMake commands used in [https://github.com/ispc/ispc/blob/main/docker/centos/7/xpu_ispc_build/Dockerfile Dockerfile] are applicable for both Windows and Linux. Install build artifacts from SPIRV-LLVM-Translator and vc-intrinsics to one folder (<code>XE_DEPS_DIR</code>) and artifacts from level-zero build to another folder (<code>L0_ROOT_DIR</code>).
-Now you're ready to build ISPC with Xe support:
-
-On Linux:
-
-* <pre>
-cmake .. -DXE_ENABLED=ON -DXE_DEPS_DIR=$XE_DEPS -DLEVEL_ZERO_ROOT=$L0_ROOT_DIR -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder && make install
+Please use exact commits SHA as used in [https://github.com/ispc/ispc/blob/main/superbuild/osPresets.json osPresets] and the same LLVM as you plan to build ISPC.
+CMake commands used in [https://github.com/ispc/ispc/blob/main/docker/ubuntu/18.04/xpu_ispc_build/Dockerfile Dockerfile] are applicable for both Windows and Linux. Install build artifacts from SPIRV-LLVM-Translator and vc-intrinsics to one folder (<code>XE_DEPS</code>) and artifacts from level-zero build to another folder (<code>L0_ROOT_DIR</code>).
+Now you're ready to build ISPC with Xe support, just provide extra flags to CMake commands from [[ISPC-Development-Guide#21-building-ispc-for-cpu-development|2.1]]: <code>-DXE_ENABLED=ON -DXE_DEPS_DIR=$XE_DEPS -DLEVEL_ZERO_ROOT=$L0_ROOT_DIR</code>
 </pre>
-
-On Windows:
-* <pre>
-cmake -G "Visual Studio 16" -Thost=x64 -DXE_ENABLED=ON -DXE_DEPS_DIR=%XE_DEPS% -DLEVEL_ZERO_ROOT=%L0_ROOT_DIR% -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder
-</pre>
-* Open Visual Studio and build the solution as described in [[ISPC-Development-Guide#21-building-ispc-for-cpu-development|2.1]]
 
 ===2.4 Building ISPC package with cross-compilation and Xe support===
 
-If you want to build a complete ISPC package with cross-compilation and Xe support, you need to have all dependencies prepared as described in sections 	 [[ISPC-Development-Guide#22-building-ispc-with-cross-os-compilation-support|2.2]] and [[ISPC-Development-Guide#2.3 Building ISPC with Xe support|2.3]], and run the following CMake commands:
+If you want to build a complete ISPC package with cross-compilation and Xe support, the easiest way to sue superbuild CMake using prebuilt LLVM from the stage [[ISPC-Development-Guide#1-building-llvm|1]]. Run the following CMake commands:
 
 On Linux:
 * <pre>
-cmake .. -DISPC_PREPARE_PACKAGE=ON -DISPC_CROSS=ON -DXE_ENABLED=ON -DXE_DEPS_DIR=$XE_DEPS -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder && make -j8 package
+cmake superbuild \
+    -B build-xe-cross-ispc \
+    --preset os \
+    -DISPC_CROSS=ON \
+    -DINSTALL_WITH_XE_DEPS=ON \
+    -DPREBUILT_STAGE2_PATH="${HOME_DIR}/llvm-18.1" \
+    -DCMAKE_INSTALL_PREFIX="${HOME_DIR}"/ispc-xe-cross
 </pre>
 
-On Windows:
+On Windows cmd:
 * <pre>
-cmake -G "Visual Studio 16" -Thost=x64 -DXE_ENABLED=ON -DXE_DEPS_DIR=%XE_DEPS% -DLEVEL_ZERO_ROOT=%L0_ROOT_DIR% -DISPC_CROSS=ON -DISPC_GNUWIN32_PATH=/absolute/path/to/GnuWin32/bin -DISPC_PREPARE_PACKAGE=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/absolute/path/to/ispc/install/folder
+cmake superbuild -B build --preset os -G "NMake Makefiles" -DINSTALL_WITH_XE_DEPS=ON -DPREBUILT_STAGE2_PATH=%HOME_DIR%/llvm-18.1 -DCMAKE_INSTALL_PREFIX=%HOME_DIR%\ispc-xe-cross -DGNUWIN32=%CROSS_TOOLS_GNUWIN32% -DISPC_CROSS=ON
 </pre>
-* Open <code>ispc.sln</code> from the build directory. Select the <code>Release</code> configuration and <code>x64</code> platform and then build the solution.
-* Right-click on <code>PACKAGE</code> in the Solution Explorer, and choose <code>Build</code>. This copies the appropriate files into the install directory.
 
 =Test system=
 ==Test system structure==
