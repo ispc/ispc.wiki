@@ -1,4 +1,4 @@
-The key dependency of ISPC binary on Linux, which defines compatibility with different Linux distributions, is GLIBC version.
+***** **The key dependency of ISPC binary on Linux, which defines compatibility with different Linux distributions, is GLIBC version.
 
 Here's the GLIBC versions used in different distributions:
 
