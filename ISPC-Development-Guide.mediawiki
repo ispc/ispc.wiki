@@ -4,8 +4,8 @@ You may follow the steps below or use [https://github.com/ispc/ispc/tree/main/do
 
 ==Prerequisites==
 * '''CMake 3.15''' or later - use your package manager to install or to go http://www.cmake.org/cmake/resources/software.html
-* '''Python 3.6''' or later - use your package manager to install or to go http://www.python.org/download/
-* '''Bison 3.0''' or later - use your package manager to install. Note that the default version that comes with '''macOS''' is too old (2.3), using '''HomeBrew''' to get a newer one is recommended.``
+* '''Python 3.8''' or later - use your package manager to install or to go http://www.python.org/download/
+* '''Bison 3.0''' or later - use your package manager to install. Note that the default version that comes with '''macOS''' is too old (2.3), using '''HomeBrew''' to get a newer one is recommended.
 * '''Flex 2.6''' or later - use your package manager to install.
 * '''m4 1.4''' or later - use your package manager to install.
 * '''git''' client to check out LLVM and ISPC sources accordingly. Make sure that '''git''' has access to the Internet, i.e. all proxy settings are in place.
