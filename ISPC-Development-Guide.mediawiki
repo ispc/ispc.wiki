@@ -28,13 +28,19 @@ These section explains how to build ISPC using prebuilt Clang/LLVM.
 
 ===Linux===
 
-====Ubuntu 22.04====
+====Install prerequisites====
 
-Install prerequisites:
+Ubuntu 22.04/24.04:
 
 <pre>apt-get install git curl cmake xz-utils m4 flex bison python3 libtbb-dev g++-multilib</pre>
 
-Run the following commands:
+Arch Linux:
+
+<pre>pacman -S git cmake make gcc-libs glibc lib32-glibc gcc m4 flex bison python onetbb</pre>
+
+====Build ISPC====
+
+Build ISPC with the following commands:
 
 <pre>git clone --recursive https://github.com/ispc/ispc
 ./ispc/script/quick-start-build.sh</pre>
