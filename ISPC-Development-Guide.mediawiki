@@ -15,7 +15,6 @@ Additionally, on Windows you need:
 * '''GnuWin32''' - [[http://gnuwin32.sourceforge.net/]]
 
 Additionally, on Linux you need:
-* '''ncurses 5.0 library''' or later - use your package manager to install.
 * '''libc library''' for all target platforms - use your package manager to install (e.g. `g++-multilib` on Debian/Ubuntu).
 
 ==1. Building LLVM==
