@@ -12,6 +12,7 @@
 ## Tutorials, Blog Posts, Notes
  * [Using Intel’s SPMD Compiler (ispc) with MATLAB on Linux](http://www.walkingrandomly.com/?p=3988).
  * Stanford CS149 Parallel Computing course is teaching ISPC: https://gfxcourses.stanford.edu/cs149/fall24
+ * [Advanced Single Instruction Multiple Data (SIMD) Programming with Intel® Implicit SPMD Program Compiler](https://www.slideshare.net/slideshow/advanced-single-instruction-multiple-data-simd-programming-with-intel-implicit-spmd-program-compiler-siggraph-2019-technical-sessions/164884365#5)
 
 ## SIMD resources
  * [An evaluation of current SIMD
