@@ -26,9 +26,9 @@ Additionally, on Linux you need:
 
 These section explains how to build ISPC using prebuilt Clang/LLVM.
 
-===Linux===
+===Install prerequisites===
 
-====Install prerequisites====
+====Linux====
 
 Ubuntu 22.04/24.04:
 
@@ -38,19 +38,58 @@ Arch Linux:
 
 <pre>pacman -S git cmake make gcc-libs glibc lib32-glibc gcc m4 flex bison python onetbb</pre>
 
-====Build ISPC====
+====Windows====
+
+<pre>choco install winflexbison3
+choco install gnuwin32-m4</pre>
+
+===Build ISPC===
+
+====Linux====
 
 Build ISPC with the following commands:
 
 <pre>git clone --recursive https://github.com/ispc/ispc
-./ispc/script/quick-start-build.sh</pre>
+./ispc/script/quick-start-build.py</pre>
 
-Note, that this script automatically downloads Clang/LLVM. You can provide the required LLVM version via the positional argument.
+====Windows====
 
-===Windows===
+Build ISPC with the following commands:
 
-Run the following script
-<pre>./script/quick-start-build.ps1</pre>
+<pre>git clone --recursive https://github.com/ispc/ispc
+python ispc\script\quick-start-build.py</pre>
+
+On Windows, the quick-start-build.py script requires py7zr to unpack downloaded archives.
+<pre>pip install py7zr</pre>
+
+====Build script options====
+
+There is a script named quick-start-build.py that automatically downloads Clang/LLVM and builds ISPC.
+
+You can provide the required LLVM version as a positional argument. By
+default, this script downloads the current version LLVM used for development.
+
+<pre>./ispc/script/quick-start-build.py 18</pre>
+
+You can also specify the directory where LLVM/Clang will be unpacked usign the LLVM_HOME environment variable.
+
+bash:
+
+<pre>LLVM_HOME=/path/to/llvm python quick-start-build.py</pre>
+
+cmd (Windows):
+<pre>set LLVM_HOME=C:\path\to\llvm && python quick-start-build.py</pre>
+
+PowerShell:
+<pre>$env:LLVM_HOME = "C:\path\to\llvm"; python quick-start-build.py</pre>
+
+Additionally, there is an environment variable ISPC_HOME to specify where this script
+should create the build directory for the ISPC build. Under this directory,
+this script creates a build-&lt;version_number&gt; directory, where you can
+find the built ISPC executable, rerun the build, or inspect it. It also safe to
+rerun the entire quick-start-build.py script to rebuild ISPC after making
+changes to the codebase.
+
 
 ==1. Building LLVM==
 First, build the LLVM headers and libraries and the clang compiler on your system. '''''For successful ISPC build LLVM must be built with proper flags'''''. The recommended way to build LLVM is to use superbuild CMake configuration. It passes all required flags depending on LLVM version and applies required patches.
