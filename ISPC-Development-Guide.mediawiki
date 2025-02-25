@@ -3,7 +3,7 @@
 You may follow the steps below or use [https://github.com/ispc/ispc/tree/main/docker docker files] (available for Linux only) as a reference on how to build LLVM and ISPC.
 
 ==Prerequisites==
-* '''CMake 3.15''' or later - use your package manager to install or to go http://www.cmake.org/cmake/resources/software.html
+* '''CMake 3.23''' or later - use your package manager to install or to go http://www.cmake.org/cmake/resources/software.html
 * '''Python 3.8''' or later - use your package manager to install or to go http://www.python.org/download/
 * '''Bison 3.0''' or later - use your package manager to install. Note that the default version that comes with '''macOS''' is too old (2.3), using '''HomeBrew''' to get a newer one is recommended.
 * '''Flex 2.6''' or later - use your package manager to install.
