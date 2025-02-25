@@ -50,14 +50,14 @@ choco install gnuwin32-m4</pre>
 Build ISPC with the following commands:
 
 <pre>git clone --recursive https://github.com/ispc/ispc
-./ispc/script/quick-start-build.py</pre>
+./ispc/scripts/quick-start-build.py</pre>
 
 ====Windows====
 
 Build ISPC with the following commands:
 
 <pre>git clone --recursive https://github.com/ispc/ispc
-python ispc\script\quick-start-build.py</pre>
+python ispc\scripts\quick-start-build.py</pre>
 
 On Windows, the quick-start-build.py script requires py7zr to unpack downloaded archives.
 <pre>pip install py7zr</pre>
@@ -69,7 +69,7 @@ There is a script named quick-start-build.py that automatically downloads Clang/
 You can provide the required LLVM version as a positional argument. By
 default, this script downloads the current version LLVM used for development.
 
-<pre>./ispc/script/quick-start-build.py 18</pre>
+<pre>./ispc/scripts/quick-start-build.py 18</pre>
 
 You can also specify the directory where LLVM/Clang will be unpacked usign the LLVM_HOME environment variable.
 
