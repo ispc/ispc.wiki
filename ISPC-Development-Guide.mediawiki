@@ -83,6 +83,8 @@ cmd (Windows):
 PowerShell:
 <pre>$env:LLVM_HOME = "C:\path\to\llvm"; python quick-start-build.py</pre>
 
+Note:  Incremental builds can be performed by simply re-running the <pre>quick-start-build.py</pre> script.
+
 Additionally, there is an environment variable ISPC_HOME to specify where this script
 should create the build directory for the ISPC build. Under this directory,
 this script creates a build-&lt;version_number&gt; directory, where you can
