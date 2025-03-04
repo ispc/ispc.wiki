@@ -62,6 +62,8 @@ python ispc\scripts\quick-start-build.py</pre>
 On Windows, the quick-start-build.py script requires py7zr to unpack downloaded archives.
 <pre>pip install py7zr</pre>
 
+Note: Incremental builds can be performed by simply re-running the quick-start-build.py script.
+
 ====Build script options====
 
 There is a script named quick-start-build.py that automatically downloads Clang/LLVM and builds ISPC.
@@ -83,7 +85,6 @@ cmd (Windows):
 PowerShell:
 <pre>$env:LLVM_HOME = "C:\path\to\llvm"; python quick-start-build.py</pre>
 
-Note:  Incremental builds can be performed by simply re-running the quick-start-build.py script.
 
 Additionally, there is an environment variable ISPC_HOME to specify where this script
 should create the build directory for the ISPC build. Under this directory,
