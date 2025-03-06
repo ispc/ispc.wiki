@@ -93,6 +93,65 @@ find the built ISPC executable, rerun the build, or inspect it. It also safe to
 rerun the entire quick-start-build.py script to rebuild ISPC after making
 changes to the codebase.
 
+==== Supported LLVM & glibc versions ====
+
+When running <code>quick-start-build.py</code>, the script downloads LLVM built on Ubuntu 22.04, which has glibc 2.35. So for <code>quick-start-build.py</code> to work correctly, your system must have '''glibc 2.35 or later'''. Below are the default glibc versions for different Ubuntu releases:
+
+{| class="wikitable" style="border: 2px solid black; border-collapse: collapse;"
+! style="border: 2px solid black; padding: 5px;" | Ubuntu Version 
+! style="border: 2px solid black; padding: 5px;" | Default glibc Version
+|-
+| style="border: 2px solid black; padding: 5px;" | Ubuntu 18.04  
+| style="border: 2px solid black; padding: 5px;" | glibc '''2.27'''
+|-
+| style="border: 2px solid black; padding: 5px;" | Ubuntu 20.04  
+| style="border: 2px solid black; padding: 5px;" | glibc '''2.31'''
+|-
+| style="border: 2px solid black; padding: 5px;" | Ubuntu 22.04  
+| style="border: 2px solid black; padding: 5px;" | glibc '''2.35'''
+|}
+
+Here is a sample output from running <code>quick-start-build.py</code> with a Ubuntu 20.04 as operating system:
+
+
+<pre>user@host:~/workspace$ ./ispc/scripts/quick-start-build.py 18
+# ...
+CMake Error at /usr/share/cmake-3.16/Modules/CMakeTestCCompiler.cmake:60 (message):
+# ...
+
+  It fails with the following output:
+
+    Change Dir: /home/user/workspace/ispc/build-18/CMakeFiles/CMakeTmp
+
+    Run Build Command(s):/usr/bin/make cmTC_8dbd9/fast && /usr/bin/make -f CMakeFiles/cmTC_8dbd9.dir/build.make CMakeFiles/cmTC_8dbd9.dir/build
+    make[1]: Entering directory '/home/user/workspace/ispc/build-18/CMakeFiles/CMakeTmp'
+    Building C object CMakeFiles/cmTC_8dbd9.dir/testCCompiler.c.o
+    /home/user/workspace/llvm-18/bin/clang    -o CMakeFiles/cmTC_8dbd9.dir/testCCompiler.c.o   -c /home/user/workspace/ispc/build-18/CMakeFiles/CMakeTmp/testCCompiler.c
+    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.34' not found (required by /home/user/workspace/llvm-18/bin/clang)
+    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.32' not found (required by /home/user/workspace/llvm-18/bin/clang)
+    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.33' not found (required by /home/user/workspace/llvm-18/bin/clang)
+    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.30' not found (required by /home/user/workspace/llvm-18/bin/clang)
+    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.29' not found (required by /home/user/workspace/llvm-18/bin/clang)
+    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libstdc++.so.6: version `CXXABI_1.3.13' not found (required by /home/user/workspace/llvm-18/bin/clang)
+    make[1]: *** [CMakeFiles/cmTC_8dbd9.dir/build.make:66: CMakeFiles/cmTC_8dbd9.dir/testCCompiler.c.o] Error 1
+    make[1]: Leaving directory '/home/user/workspace/ispc/build-18/CMakeFiles/CMakeTmp'
+    make: *** [Makefile:121: cmTC_8dbd9/fast] Error 2
+</pre>
+
+What to do if your Ubuntu system has an older LLVM or glibc version? If your system has an older version that does not meet the minimum requirement, you have two options:
+* '''Upgrade or build LLVM manually''' to version <code>18.1.0</code> or higher. ISPC can be built with LLVM installed from the system package manager if the version is supported by ISPC. However, some lit-tests may fail with the system LLVM. For example, on Ubuntu 24.04, you can install clang and llvm with the following command:
+: <pre>apt install llvm clang libclang-dev</pre>
+: Then configure ISPC with:
+: <pre>PATH=/usr/lib/llvm-18/bin:$PATH cmake <ispc-source-dir></pre> 
+: If you need help upgrading or building LLVM, refer to the [https://llvm.org/docs/ official LLVM documentation].
+* '''Build a Docker image'''. Dockerfiles are provided as part of the repository in the [https://github.com/ispc/ispc/tree/main/docker docker directory].
+
+
+For other Linux and BSD OSes, the best way to determine how to build ISPC with the system LLVM is to consult the ISPC package build instructions. The following links point to some of them:
+# [https://gitlab.archlinux.org/archlinux/packaging/packages/ispc/-/blob/main/PKGBUILD Arch Linux]
+# [https://gitlab.alpinelinux.org/alpine/aports/-/blob/master/community/ispc/APKBUILD Alpine Linux]
+# [https://src.fedoraproject.org/rpms/ispc/blob/main/f/ispc.spec Fedora Linux]
+# [https://cgit.freebsd.org/ports/tree/devel/ispc/Makefile FreeBSD]
 
 ==1. Building LLVM==
 First, build the LLVM headers and libraries and the clang compiler on your system. '''''For successful ISPC build LLVM must be built with proper flags'''''. The recommended way to build LLVM is to use superbuild CMake configuration. It passes all required flags depending on LLVM version and applies required patches.
