@@ -32,7 +32,7 @@ These section explains how to build ISPC using prebuilt Clang/LLVM.
 
 Ubuntu 22.04/24.04:
 
-<pre>apt-get install git curl cmake xz-utils m4 flex bison python3 libtbb-dev g++-multilib</pre>
+<pre>apt-get install git curl cmake xz-utils m4 flex bison python3 python3-dev libtbb-dev g++-multilib</pre>
 
 Arch Linux:
 
