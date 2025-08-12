@@ -480,3 +480,176 @@ With the introduction of generic targets in ISPC, adding a new target has become
 
 
 By following these steps, you can successfully add and validate a new target in ISPC.
+
+= HOWTO: Bisecting ISPC and LLVM =
+
+== Overview ==
+
+Bisecting is often necessary to find the faulty change or the change that fixes an issue. This can be accomplished by dissecting ISPC and/or LLVM history with <code>git bisect</code>.
+
+'''Important Note''': Bisect works well when something changes monotonously in history (e.g., good → good → good → bad → bad → bad). However, if there are multiple points where the behavior swaps back and forth, bisect may find the wrong change.
+
+== Prerequisites ==
+
+Before starting bisect, you need:
+
+# '''A reproducible test case''' that you can compile and run (or just compile)
+# '''Two known revisions''':
+#* One revision where the behavior is "bad" (usually newer)
+#* One revision where the behavior is "good" (usually older)
+
+'''Terminology Note''': If your test case was previously failing and accidentally started passing, and you need to find the change that fixed it, you can use <code>old</code>/<code>new</code> aliases instead of <code>bad</code>/<code>good</code>. You can also override these names with user-provided ones (consult the git manual for details).
+
+== Preparation Steps ==
+
+=== 1. Minimize the Test Case ===
+
+It's highly recommended to minimize your test case before bisecting:
+* Manually write a small reproducer
+* Use minimization tools like <code>delta</code> or similar
+* Small programs are easier to debug and reason about
+
+=== 2. Isolate the Issue ===
+
+Sometimes the wrong behavior can be isolated to LLVM only. In this case:
+* Create a direct test using <code>opt</code>/<code>llc</code> on minimal LLVM IR
+* Use <code>bugpoint</code> to minimize LLVM IR
+
+== Basic Bisect Process ==
+
+# '''Start bisect''': <code>git bisect start</code>
+# '''Rebuild the project'''
+# '''Test your case''' and mark the revision as <code>good</code>/<code>bad</code> (or <code>old</code>/<code>new</code>) accordingly
+# '''Repeat''' until the guilty commit is found
+
+=== Automated Bisect ===
+
+If the faulty behavior can be checked automatically, create a script and run:
+<syntaxhighlight lang="bash">
+git bisect run <your-test-script>
+</syntaxhighlight>
+
+=== Linear History Considerations ===
+
+Bisecting is only possible on linear history. Use <code>git merge-base</code> to find start and end points of linear history when the project has forked release branches.
+
+=== Handling Problematic States ===
+
+* '''Manual ifdef reversions''': When bisecting ISPC history with a particular LLVM version, manual reversion of some ifdefs may be required (usually straightforward)
+* '''Unbuildable states''': If some state is impossible to build or check, it can be skipped with:
+<syntaxhighlight lang="bash">
+git bisect skip
+</syntaxhighlight>
+
+== ISPC/LLVM Bisection Workflow ==
+
+This example demonstrates bisecting LLVM history when an ISPC test starts failing due to an LLVM update.
+
+=== Scenario ===
+* Test <code>tests/func-tests/bug.ispc</code> started to fail at some point
+* Known working state: LLVM version K with ISPC 1.N
+* Known failing state: LLVM version K+1 with ISPC 1.N
+
+<syntaxhighlight lang="bash">
+# Known failing state
+PATH=/path-to-llvm-K+1/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.ispc  # → FAIL
+
+# Known working state  
+PATH=/path-to-llvm-K/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.ispc    # → OK
+</syntaxhighlight>
+
+=== Step-by-Step Process ===
+
+==== 1. Configure and Build LLVM (Known Good State) ====
+<syntaxhighlight lang="bash">
+# Checkout known good LLVM version
+[/llvm-project] $ git checkout K
+
+# Configure LLVM (build only what you need for faster iteration)
+[/build-llvm] $ cmake /llvm-project/llvm -G Ninja \
+    -DLLVM_TARGETS_TO_BUILD="X86" \
+    -DLLVM_ENABLE_PROJECTS="clang" \
+    -DCMAKE_INSTALL_PREFIX=/dir-llvm-bin \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DLLVM_ENABLE_ZLIB=OFF \
+    -DLLVM_ENABLE_ZSTD=OFF \
+    -DLLVM_INSTALL_UTILS=ON
+
+# Build and install
+[/build-llvm] $ ninja && ninja install
+</syntaxhighlight>
+
+==== 2. Configure and Build ISPC ====
+<syntaxhighlight lang="bash">
+# Checkout ISPC version
+[/ispc] $ git checkout 1.N
+
+# Configure ISPC
+[/build-ispc] $ PATH=/dir-llvm-bin/bin:$PATH cmake /ispc -G Ninja \
+    -DISPC_SLIM_BINARY=ON \
+    -DARM_ENABLED=OFF
+
+# Build ISPC
+[/build-ispc] $ ninja
+</syntaxhighlight>
+
+==== 3. Verify Known Good State ====
+<syntaxhighlight lang="bash">
+[/ispc] $ PATH=/build-ispc/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.ispc
+# Should return: OK
+</syntaxhighlight>
+
+==== 4. Start Bisecting ====
+<syntaxhighlight lang="bash">
+# Initialize bisect
+[/llvm-project] $ git bisect start
+
+# Mark current (known good) commit as good
+[/llvm-project] $ git bisect good
+
+# Checkout known bad commit
+[/llvm-project] $ git checkout K+1
+
+# Rebuild and install LLVM
+[/build-llvm] $ ninja && ninja install
+
+# Rebuild ISPC
+[/build-ispc] $ ninja clean && ninja
+
+# Test the behavior (should fail)
+[/ispc] $ PATH=/build-ispc/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.ispc
+# Should return: FAIL
+
+# Mark as bad
+[/llvm-project] $ git bisect bad
+</syntaxhighlight>
+
+==== 5. Continue Bisecting ====
+At this point, git will change HEAD to an intermediate commit. Repeat the following process:
+
+# '''Rebuild LLVM''': <code>ninja && ninja install</code>
+# '''Rebuild ISPC''': <code>ninja clean && ninja</code>
+# '''Test''': <code>PATH=/build-ispc/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.ispc</code>
+# '''Mark result''': <code>git bisect good</code> or <code>git bisect bad</code>
+
+Continue until git identifies the guilty commit.
+
+==== 6. Finish Bisecting ====
+<syntaxhighlight lang="bash">
+# When done, clean up bisect state
+[/llvm-project] $ git bisect reset
+</syntaxhighlight>
+
+== Tips and Best Practices ==
+
+* '''Clean builds''': Always do clean rebuilds of ISPC to avoid stale build artifacts
+* '''Consistent environment''': Keep your PATH and build environment consistent throughout the bisect process
+* '''Document your process''': Keep notes of the commands and results for future reference
+* '''Automate when possible''': If you can script the test, use <code>git bisect run</code> for faster results
+* '''Minimal configuration''': Build only what you need to speed up the bisect process
+
+== Common Issues ==
+
+* '''Build failures''': Use <code>git bisect skip</code> for commits that don't build
+* '''Inconsistent results''': Verify your test case is deterministic
+* '''Long bisect sessions''': Consider using faster build configurations
