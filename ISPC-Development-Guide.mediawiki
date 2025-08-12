@@ -525,9 +525,8 @@ Sometimes the wrong behavior can be isolated to LLVM only. In this case:
 === Automated Bisect ===
 
 If the faulty behavior can be checked automatically, create a script and run:
-<syntaxhighlight lang="bash">
-git bisect run <your-test-script>
-</syntaxhighlight>
+
+<pre>git bisect run <your-test-script></pre>
 
 === Linear History Considerations ===
 
@@ -537,9 +536,8 @@ Bisecting is only possible on linear history. Use <code>git merge-base</code> to
 
 * '''Manual ifdef reversions''': When bisecting ISPC history with a particular LLVM version, manual reversion of some ifdefs may be required (usually straightforward)
 * '''Unbuildable states''': If some state is impossible to build or check, it can be skipped with:
-<syntaxhighlight lang="bash">
-git bisect skip
-</syntaxhighlight>
+
+<pre>git bisect skip</pre>
 
 == ISPC/LLVM Bisection Workflow ==
 
@@ -550,19 +548,16 @@ This example demonstrates bisecting LLVM history when an ISPC test starts failin
 * Known working state: LLVM version K with ISPC 1.N
 * Known failing state: LLVM version K+1 with ISPC 1.N
 
-<syntaxhighlight lang="bash">
-# Known failing state
+<pre># Known failing state
 PATH=/path-to-llvm-K+1/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.ispc  # → FAIL
 
 # Known working state  
-PATH=/path-to-llvm-K/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.ispc    # → OK
-</syntaxhighlight>
+PATH=/path-to-llvm-K/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.ispc    # → OK</pre>
 
 === Step-by-Step Process ===
 
 ==== 1. Configure and Build LLVM (Known Good State) ====
-<syntaxhighlight lang="bash">
-# Checkout known good LLVM version
+<pre># Checkout known good LLVM version
 [/llvm-project] $ git checkout K
 
 # Configure LLVM (build only what you need for faster iteration)
@@ -576,12 +571,10 @@ PATH=/path-to-llvm-K/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.isp
     -DLLVM_INSTALL_UTILS=ON
 
 # Build and install
-[/build-llvm] $ ninja && ninja install
-</syntaxhighlight>
+[/build-llvm] $ ninja && ninja install</pre>
 
 ==== 2. Configure and Build ISPC ====
-<syntaxhighlight lang="bash">
-# Checkout ISPC version
+<pre># Checkout ISPC version
 [/ispc] $ git checkout 1.N
 
 # Configure ISPC
@@ -590,18 +583,14 @@ PATH=/path-to-llvm-K/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.isp
     -DARM_ENABLED=OFF
 
 # Build ISPC
-[/build-ispc] $ ninja
-</syntaxhighlight>
+[/build-ispc] $ ninja</pre>
 
 ==== 3. Verify Known Good State ====
-<syntaxhighlight lang="bash">
-[/ispc] $ PATH=/build-ispc/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.ispc
-# Should return: OK
-</syntaxhighlight>
+<pre>[/ispc] $ PATH=/build-ispc/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.ispc
+# Should return: OK</pre>
 
 ==== 4. Start Bisecting ====
-<syntaxhighlight lang="bash">
-# Initialize bisect
+<pre># Initialize bisect
 [/llvm-project] $ git bisect start
 
 # Mark current (known good) commit as good
@@ -621,8 +610,7 @@ PATH=/path-to-llvm-K/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.isp
 # Should return: FAIL
 
 # Mark as bad
-[/llvm-project] $ git bisect bad
-</syntaxhighlight>
+[/llvm-project] $ git bisect bad</pre>
 
 ==== 5. Continue Bisecting ====
 At this point, git will change HEAD to an intermediate commit. Repeat the following process:
@@ -635,10 +623,8 @@ At this point, git will change HEAD to an intermediate commit. Repeat the follow
 Continue until git identifies the guilty commit.
 
 ==== 6. Finish Bisecting ====
-<syntaxhighlight lang="bash">
-# When done, clean up bisect state
-[/llvm-project] $ git bisect reset
-</syntaxhighlight>
+<pre># When done, clean up bisect state
+[/llvm-project] $ git bisect reset</pre>
 
 == Tips and Best Practices ==
 
