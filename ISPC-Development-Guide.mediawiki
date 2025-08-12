@@ -548,7 +548,9 @@ This example demonstrates bisecting LLVM history when an ISPC test starts failin
 * Known working state: LLVM version K with ISPC 1.N
 * Known failing state: LLVM version K+1 with ISPC 1.N
 
-<pre># Known failing state
+<pre>
+
+# Known failing state
 PATH=/path-to-llvm-K+1/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.ispc  # → FAIL
 
 # Known working state  
@@ -557,7 +559,8 @@ PATH=/path-to-llvm-K/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.isp
 === Step-by-Step Process ===
 
 ==== 1. Configure and Build LLVM (Known Good State) ====
-<pre># Checkout known good LLVM version
+<pre>
+# Checkout known good LLVM version
 [/llvm-project] $ git checkout K
 
 # Configure LLVM (build only what you need for faster iteration)
@@ -574,7 +577,8 @@ PATH=/path-to-llvm-K/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.isp
 [/build-llvm] $ ninja && ninja install</pre>
 
 ==== 2. Configure and Build ISPC ====
-<pre># Checkout ISPC version
+<pre>
+# Checkout ISPC version
 [/ispc] $ git checkout 1.N
 
 # Configure ISPC
@@ -590,7 +594,8 @@ PATH=/path-to-llvm-K/bin:$PATH ./scripts/run_tests.py ./tests/func-tests/bug.isp
 # Should return: OK</pre>
 
 ==== 4. Start Bisecting ====
-<pre># Initialize bisect
+<pre>
+# Initialize bisect
 [/llvm-project] $ git bisect start
 
 # Mark current (known good) commit as good
