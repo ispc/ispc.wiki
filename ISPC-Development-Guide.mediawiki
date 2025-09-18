@@ -71,9 +71,9 @@ There is a script named quick-start-build.py that automatically downloads Clang/
 You can provide the required LLVM version as a positional argument. By
 default, this script downloads the current version LLVM used for development.
 
-<pre>./ispc/scripts/quick-start-build.py 18</pre>
+<pre>./ispc/scripts/quick-start-build.py 20</pre>
 
-You can also specify the directory where LLVM/Clang will be unpacked usign the LLVM_HOME environment variable.
+You can also specify the directory where LLVM/Clang will be unpacked using the LLVM_HOME environment variable.
 
 bash:
 
@@ -114,27 +114,27 @@ When running <code>quick-start-build.py</code>, the script downloads LLVM built 
 Here is a sample output from running <code>quick-start-build.py</code> with a Ubuntu 20.04 as operating system:
 
 
-<pre>user@host:~/workspace$ ./ispc/scripts/quick-start-build.py 18
+<pre>user@host:~/workspace$ ./ispc/scripts/quick-start-build.py 20
 # ...
 CMake Error at /usr/share/cmake-3.16/Modules/CMakeTestCCompiler.cmake:60 (message):
 # ...
 
   It fails with the following output:
 
-    Change Dir: /home/user/workspace/ispc/build-18/CMakeFiles/CMakeTmp
+    Change Dir: /home/user/workspace/ispc/build-20/CMakeFiles/CMakeTmp
 
     Run Build Command(s):/usr/bin/make cmTC_8dbd9/fast && /usr/bin/make -f CMakeFiles/cmTC_8dbd9.dir/build.make CMakeFiles/cmTC_8dbd9.dir/build
-    make[1]: Entering directory '/home/user/workspace/ispc/build-18/CMakeFiles/CMakeTmp'
+    make[1]: Entering directory '/home/user/workspace/ispc/build-20/CMakeFiles/CMakeTmp'
     Building C object CMakeFiles/cmTC_8dbd9.dir/testCCompiler.c.o
-    /home/user/workspace/llvm-18/bin/clang    -o CMakeFiles/cmTC_8dbd9.dir/testCCompiler.c.o   -c /home/user/workspace/ispc/build-18/CMakeFiles/CMakeTmp/testCCompiler.c
-    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.34' not found (required by /home/user/workspace/llvm-18/bin/clang)
-    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.32' not found (required by /home/user/workspace/llvm-18/bin/clang)
-    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.33' not found (required by /home/user/workspace/llvm-18/bin/clang)
-    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.30' not found (required by /home/user/workspace/llvm-18/bin/clang)
-    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.29' not found (required by /home/user/workspace/llvm-18/bin/clang)
-    /home/user/workspace/llvm-18/bin/clang: /lib/x86_64-linux-gnu/libstdc++.so.6: version `CXXABI_1.3.13' not found (required by /home/user/workspace/llvm-18/bin/clang)
+    /home/user/workspace/llvm-20/bin/clang    -o CMakeFiles/cmTC_8dbd9.dir/testCCompiler.c.o   -c /home/user/workspace/ispc/build-20/CMakeFiles/CMakeTmp/testCCompiler.c
+    /home/user/workspace/llvm-20/bin/clang: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.34' not found (required by /home/user/workspace/llvm-20/bin/clang)
+    /home/user/workspace/llvm-20/bin/clang: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.32' not found (required by /home/user/workspace/llvm-20/bin/clang)
+    /home/user/workspace/llvm-20/bin/clang: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.33' not found (required by /home/user/workspace/llvm-20/bin/clang)
+    /home/user/workspace/llvm-20/bin/clang: /lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.30' not found (required by /home/user/workspace/llvm-20/bin/clang)
+    /home/user/workspace/llvm-20/bin/clang: /lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.29' not found (required by /home/user/workspace/llvm-20/bin/clang)
+    /home/user/workspace/llvm-20/bin/clang: /lib/x86_64-linux-gnu/libstdc++.so.6: version `CXXABI_1.3.13' not found (required by /home/user/workspace/llvm-20/bin/clang)
     make[1]: *** [CMakeFiles/cmTC_8dbd9.dir/build.make:66: CMakeFiles/cmTC_8dbd9.dir/testCCompiler.c.o] Error 1
-    make[1]: Leaving directory '/home/user/workspace/ispc/build-18/CMakeFiles/CMakeTmp'
+    make[1]: Leaving directory '/home/user/workspace/ispc/build-20/CMakeFiles/CMakeTmp'
     make: *** [Makefile:121: cmTC_8dbd9/fast] Error 2
 </pre>
 
@@ -156,26 +156,26 @@ For other Linux and BSD OSes, the best way to determine how to build ISPC with t
 ==1. Building LLVM==
 First, build the LLVM headers and libraries and the clang compiler on your system. '''''For successful ISPC build LLVM must be built with proper flags'''''. The recommended way to build LLVM is to use superbuild CMake configuration. It passes all required flags depending on LLVM version and applies required patches.
 
-''Note: all examples below are using LLVM 18.1 version but you can use any supported LLVM version. They also suppose that ISPC_HOME environment variable points to the path of ISPC repository and HOME_DIR points to the directory where an user starts to run command listed below.''
+''Note: all examples below are using LLVM 20.1 version but you can use any supported LLVM version. They also suppose that ISPC_HOME environment variable points to the path of ISPC repository and HOME_DIR points to the directory where an user starts to run command listed below.''
 
 ===Building LLVM using superbuild===
 
 <pre>git clone --recursive https://github.com/ispc/ispc
-cmake -B build-llvm ispc/superbuild --preset os -DLLVM_VERSION=18.1 -DCMAKE_INSTALL_PREFIX=llvm-18.1 -DBUILD_STAGE2_TOOLCHAIN_ONLY=ON
+cmake -B build-llvm ispc/superbuild --preset os -DLLVM_VERSION=20.1 -DCMAKE_INSTALL_PREFIX=llvm-20.1 -DBUILD_STAGE2_TOOLCHAIN_ONLY=ON
 cmake --build build-llvm</pre>
 
 You may want to speed up your build with -jN switch, where N is a number of parallel jobs to run.
-Once cmake build is completed, the <code>llvm-18.1</code> directory contains clang and LLVM with required libraries and headers ready to be used to build ISPC.
+Once cmake build is completed, the <code>llvm-20.1</code> directory contains clang and LLVM with required libraries and headers ready to be used to build ISPC.
 
 Make sure to add <code>bin</code> folder under this directory to the system PATH environment variable.
 
 For Linux/Mac OS:
 
-<pre>export PATH=$HOME_DIR/llvm-18.1/bin:$PATH</pre>
+<pre>export PATH=$HOME_DIR/llvm-20.1/bin:$PATH</pre>
 
-For Windows PowerShell: <pre>$env:PATH = "$env:HOME_DIR\llvm-18.1\bin;" + $env:PATH</pre>
+For Windows PowerShell: <pre>$env:PATH = "$env:HOME_DIR\llvm-20.1\bin;" + $env:PATH</pre>
 
-For Windows cmd: <pre>set "PATH=%HOME_DIR\llvm-18.1\bin;%PATH%"</pre>
+For Windows cmd: <pre>set "PATH=%HOME_DIR\llvm-20.1\bin;%PATH%"</pre>
 
 ==2. Building ISPC==
 
@@ -230,12 +230,12 @@ If you want to build a complete ISPC package with cross-compilation and Xe suppo
 
 On Linux:
 * <pre>
-cmake superbuild -B build-xe-cross-ispc --preset os -DISPC_CROSS=ON -DINSTALL_WITH_XE_DEPS=ON -DPREBUILT_STAGE2_PATH="${HOME_DIR}/llvm-18.1" -DCMAKE_INSTALL_PREFIX="${HOME_DIR}"/ispc-xe-cross
+cmake superbuild -B build-xe-cross-ispc --preset os -DISPC_CROSS=ON -DINSTALL_WITH_XE_DEPS=ON -DPREBUILT_STAGE2_PATH="${HOME_DIR}/llvm-20.1" -DCMAKE_INSTALL_PREFIX="${HOME_DIR}"/ispc-xe-cross
 </pre>
 
 On Windows cmd:
 * <pre>
-cmake superbuild -B build --preset os -G "NMake Makefiles" -DINSTALL_WITH_XE_DEPS=ON -DPREBUILT_STAGE2_PATH=%HOME_DIR%/llvm-18.1 -DCMAKE_INSTALL_PREFIX=%HOME_DIR%\ispc-xe-cross -DGNUWIN32=%CROSS_TOOLS_GNUWIN32% -DISPC_CROSS=ON
+cmake superbuild -B build --preset os -G "NMake Makefiles" -DINSTALL_WITH_XE_DEPS=ON -DPREBUILT_STAGE2_PATH=%HOME_DIR%/llvm-20.1 -DCMAKE_INSTALL_PREFIX=%HOME_DIR%\ispc-xe-cross -DGNUWIN32=%CROSS_TOOLS_GNUWIN32% -DISPC_CROSS=ON
 </pre>
 
 =Test system=
