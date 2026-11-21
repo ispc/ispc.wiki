@@ -38,6 +38,15 @@ Arch Linux:
 
 <pre>pacman -S git cmake make gcc-libs glibc lib32-glibc gcc m4 flex bison python onetbb</pre>
 
+====macOS====
+
+On a fresh Mac, run <code>xcode-select --install</code> and complete the installation. Install [https://brew.sh/ Homebrew] and follow its shell setup instructions.
+
+Install the prerequisites and put Homebrew's Bison and Flex ahead of the macOS versions on <code>PATH</code>.
+
+<pre>brew install cmake bison flex
+export PATH="$(brew --prefix bison)/bin:$(brew --prefix flex)/bin:$PATH"</pre>
+
 ====Windows====
 
 <pre>choco install winflexbison3
@@ -45,7 +54,7 @@ choco install gnuwin32-m4</pre>
 
 ===Build ISPC===
 
-====Linux====
+====Linux and macOS====
 
 Build ISPC with the following commands:
 
@@ -95,7 +104,7 @@ changes to the codebase.
 
 ==== Supported LLVM & glibc versions ====
 
-When running <code>quick-start-build.py</code>, the script downloads LLVM built on Ubuntu 22.04, which has glibc 2.35. So for <code>quick-start-build.py</code> to work correctly, your system must have '''glibc 2.35 or later'''. Below are the default glibc versions for different Ubuntu releases:
+On Linux, <code>quick-start-build.py</code> downloads LLVM built on Ubuntu 22.04, which has glibc 2.35. So for <code>quick-start-build.py</code> to work correctly, your system must have '''glibc 2.35 or later'''. Below are the default glibc versions for different Ubuntu releases:
 
 {| class="wikitable" style="border: 2px solid black; border-collapse: collapse;"
 ! style="border: 2px solid black; padding: 5px;" | Ubuntu Version 
@@ -159,6 +168,8 @@ First, build the LLVM headers and libraries and the clang compiler on your syste
 ''Note: all examples below are using LLVM 20.1 version but you can use any supported LLVM version. They also suppose that ISPC_HOME environment variable points to the path of ISPC repository and HOME_DIR points to the directory where an user starts to run command listed below.''
 
 ===Building LLVM using superbuild===
+
+On macOS, install Ninja with <code>brew install ninja</code> before configuring the superbuild.
 
 <pre>git clone --recursive https://github.com/ispc/ispc
 cmake -B build-llvm ispc/superbuild --preset os -DLLVM_VERSION=20.1 -DCMAKE_INSTALL_PREFIX=llvm-20.1 -DBUILD_STAGE2_TOOLCHAIN_ONLY=ON
